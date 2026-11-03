@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <!-- Fullscreen & PWA Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#eef2f7">
+    
+    <title>MATH-15 - App</title>
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+    
+    <style>
+        /* --- Original Login CSS (Unchanged & Modified for Fullscreen) --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #eef2f7; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 0; margin: 0; overflow: hidden; }
+        #login-section { display: flex; justify-content: center; align-items: center; width: 100%; height: 100vh; padding: 15px; box-sizing: border-box; }
+        .container { display: flex; width: 850px; max-width: 100%; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); }
+        .left-side { flex: 1; position: relative; background: #dbe4f0; display: flex; flex-direction: column; }
+        .brand-logo { position: absolute; top: 20px; left: 20px; color: #ffffff; font-weight: 600; font-size: 12px; display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.2); padding: 6px 14px; border-radius: 20px; backdrop-filter: blur(4px); }
+        .left-side img { width: 100%; height: 100%; object-fit: cover; }
+        .right-side { flex: 1; padding: 35px; display: flex; flex-direction: column; justify-content: space-between; }
+        .nav-links { display: flex; justify-content: flex-end; gap: 15px; align-items: center; font-size: 12px; font-weight: 600; color: #6c757d; margin-bottom: 25px; }
+        .btn-signup { background-color: #7b83eb; color: white !important; padding: 6px 14px; border-radius: 20px; text-decoration: none; cursor: pointer; }
+        .login-header h2 { font-size: 22px; color: #2b3a67; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.5px; }
+        .login-header p { font-size: 12px; color: #8c98a4; margin-bottom: 20px; }
+        .form-group { margin-bottom: 16px; position: relative; }
+        .form-group input { width: 100%; padding: 11px 15px 11px 38px; border: 1px solid #dcdfe6; border-radius: 8px; font-size: 13px; outline: none; color: #333; transition: border-color 0.3s; }
+        .form-group input:focus { border-color: #7b83eb; }
+        .form-group .icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #a0aec0; font-size: 14px; }
+        .form-options { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: #6c757d; margin-bottom: 20px; }
+        .form-options label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        .form-options a { color: #7b83eb; text-decoration: none; cursor: pointer; }
+        .btn-login { width: 100%; padding: 11px; background-color: #7b83eb; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.3s; }
+        .btn-login:hover { background-color: #6770d9; }
+        .signup-prompt { text-align: center; font-size: 11px; color: #8c98a4; margin-top: 15px; }
+        .signup-prompt a { color: #7b83eb; text-decoration: none; font-weight: 600; cursor: pointer; }
+        #popupOverlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000; }
+        .popup-box { background: #fff; padding: 25px; border-radius: 12px; width: 400px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .popup-box img { width: 80px; height: 80px; margin-bottom: 15px; }
+        .popup-box b { display: block; font-size: 18px; margin-bottom: 10px; color: #2b3a67; }
+        .popup-box p { font-size: 13px; color: #555; line-height: 1.5; margin-bottom: 20px; }
+        .popup-box button { padding: 8.20px; background: #7b83eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+        #signupModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('2.jpg') no-repeat center center/cover; justify-content: center; align-items: center; z-index: 1001; }
+        .modal-box { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 12px; width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .modal-box h3 { margin-bottom: 15px; color: #2b3a67; text-align: center; }
+        .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #dcdfe6; border-radius: 6px; outline: none; }
+        .modal-btns { display: flex; gap: 10px; }
+        .modal-btns button { flex: 1; padding: 10px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-submit-reg { background: #7b83eb; color: #fff; }
+        .btn-close-reg { background: #ccc; color: #333; }
+        .generic-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('2.gif') no-repeat center center/cover; justify-content: center; align-items: center; z-index: 1002; }
+        @media (max-width: 768px) { .container { flex-direction: column; width: 100%; } .left-side { height: 220px; } .right-side { padding: 25px; } }
+
+        /* --- App CSS (Modified for Smooth Scrolling) --- */
+        #app-section, #admin-section { display: none; width: 100%; height: 100vh; height: 100dvh; position: relative; overflow: hidden; background: #eef2f7; }
+        
+        .app-container { width: 100%; max-width: 450px; height: 100vh; height: 100dvh; background: #fff; margin: 0 auto; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); overflow: hidden; }
+        
+        .tab-content { flex: 1; min-height: 0; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; padding: 15px; padding-bottom: 90px; background-size: 100% 100%; background-position: center; background-attachment: scroll; transition: opacity 0.3s ease; }
+        .tab-content[data-bg="home"] { background-image: url('3.gif'); }
+        .tab-content[data-bg="others"] { background-image: url('12.png'); }
+        
+        .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ddd; z-index: 10; }
+        .nav-item { flex: 1; text-align: center; color: #555; font-size: 14px; font-weight: bold; cursor: pointer; padding: 10px; position: relative; transition: color 0.3s; }
+        .nav-item.active { color: #7b83eb; }
+        .nav-item::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: #7b83eb; transition: width 0.3s ease; }
+        .nav-item.active::after { width: 50%; }
+
+        /* Home Sec CSS */
+        .user-header { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.8); padding: 10px; border-radius: 10px; margin-bottom: 15px; }
+        .user-info { display: flex; align-items: center; gap: 10px; }
+        .user-info img { width: 70px; height: 70px; border-radius: 50%; border: 3px solid #7b83eb; object-fit: cover; }
+        .user-details h4 { margin: 0; color: #333; font-size: 16px; font-weight:bold; }
+        .user-details p { margin: 0; font-size: 12px; color: #666; font-weight:bold;}
+        .coin-box { background: gold; padding: 5px 10px; border-radius: 20px; font-weight: bold; color: #b8860b; font-size: 12px; border:1px solid #daa520;}
+        
+        .video-box { width: 100%; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 15px; position: relative;}
+        .video-box video { width: 100%; height: 200px; object-fit: cover; }
+        
+        .gallery-box { width: 100%; height: 100px; overflow: hidden; border-radius: 10px; margin-bottom: 15px; position: relative; }
+        .gallery-box img { width: 100%; height: 100%; object-fit: cover; transition: opacity 0.5s; }
+        .blackout { animation: blackoutAnim 5s infinite; }
+        @keyframes blackoutAnim { 0%, 45%, 55%, 100% { opacity: 1; filter: brightness(1); } 48%, 52% { opacity: 0; filter: brightness(0); } }
+        
+        .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .action-btn { padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 13px; box-shadow: 0 3px 5px rgba(0,0,0,0.1); }
+        .action-btn:nth-child(1) { background: #ffeaa7; color: #d35400; border: 1px solid #f39c12; }
+        .action-btn:nth-child(2) { background: #a29bfe; color: #2c3e50; border: 1px solid #6c5ce7; }
+        .action-btn:nth-child(3) { background: #81ecec; color: #006266; border: 1px solid #00cec9; }
+        .action-btn:nth-child(4) { background: #fab1a0; color: #c0392b; border: 1px solid #e17055; }
+        .action-btn:nth-child(5) { background: #55efc4; color: #2d3436; border: 1px solid #00b894; }
+        .action-btn:nth-child(6) { background: #dfe6e9; color: #2d3436; border: 1px solid #b2bec3; }
+        .btn-game { background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%); color: #e84393; border:1px solid #ff7675; width:100%; padding:12px; text-align:center; border-radius:8px; font-weight:bold; cursor:pointer; margin-bottom:15px; box-shadow: 0 3px 5px rgba(0,0,0,0.1);}
+
+        /* Subject Stats (Pic 1 Design) */
+        .subj-stat-box { background: #eef2f7; border-radius: 12px; padding: 15px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; position: relative; box-shadow: 0 3px 6px rgba(0,0,0,0.1); border-left: 5px solid #7b83eb;}
+        .subj-stat-info { display: flex; flex-direction: column; gap: 8px;}
+        .subj-stat-title { font-size: 15px; font-weight: bold; color: #333; display: flex; align-items: center; gap: 8px; }
+        .subj-stat-badge { background: #5b6ebb; color: white; border-radius: 50%; width: 28px; height: 28px; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold;}
+        .subj-stat-action { background: red; color: white; border: none; padding: 5px 30px; border-radius: 5px; font-weight: bold; cursor: pointer;}
+
+        /* Class Sec CSS */
+        #classListContainer { padding-bottom: 30px; }
+        .class-list { background: rgba(255,255,255,0.8); border-radius: 10px; padding: 10px; margin-bottom: 15px; }
+        .class-item { padding: 12px; background: #fff; margin-top: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items:center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left:4px solid #4caf50;}
+        .class-item:hover { background: #eef2f7; }
+        
+        /* Notice Sec CSS */
+        .routine-btn { width: 100%; background: #4caf50; color: white; padding: 10px; border: none; border-radius: 8px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
+        .msg-box { background: #f9f9f9; height: 250px; border-radius: 10px; padding: 10px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; border:1px solid #ddd;}
+        .msg-item { padding: 8px 12px; background: #eef2f7; border-radius: 5px; font-size: 13px; color:#333;}
+        .msg-input { display: flex; gap: 5px; }
+        .msg-input input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
+        .msg-input button { padding: 10px 15px; background: #7b83eb; color: white; border: none; border-radius: 5px; font-weight:bold;}
+
+        /* Setting Sec CSS */
+        .digital-clock { background: linear-gradient(45deg, #1e3c72, #2a5298); color: white; padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; animation: pulse 2s infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 5px #1e3c72; } 50% { box-shadow: 0 0 15px #2a5298; } 100% { box-shadow: 0 0 5px #1e3c72; } }
+        
+        .links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
+        .link-item { background: #fff; padding: 12px 5px; text-align: center; border-radius: 8px; font-size: 13px; font-weight: bold; color: #333; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border:1px solid #eee; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;}
+        
+        /* Modals & Fullscreen */
+        .fullscreen-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center; }
+        .fullscreen-overlay img { max-width: 90%; max-height: 90%; }
+        .close-fs { position: absolute; top: 20px; right: 20px; color: white; font-size: 30px; cursor: pointer; }
+
+        .list-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: center; }
+        .list-modal-content { background: white; width: 90%; max-width: 400px; max-height: 80%; overflow-y: auto; padding: 20px; border-radius: 12px; }
+        
+        /* Admin Panel Internal Styles */
+        .admin-dashboard { padding: 20px; background: white; height: 100vh; overflow-y: auto; }
+        .admin-nav { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .admin-nav button { padding: 8px 12px; background: #2b3a67; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .admin-panel-section { display: none; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+        table, th, td { border: 1px solid #ddd; }
+        th, td { padding: 8px; text-align: left; }
+        th { background: #f4f4f4; }
+    </style>
+</head>
+<body>
+
+    <!-- ================= ORIGINAL LOGIN SECTION ================= -->
+    <div id="login-section">
+        <!-- পপআপ সেকশন -->
+        <div id="popupOverlay">
+            <div class="popup-box">
+                <img src="3.gif" alt="MATH-15">
+                <b>বিশেষ বার্তা</b>
+                <p>আপনি নতুন সদস্য হয়ে থাকলে নতুন একটি একাউন্ট তৈরি করে সাবমিট করুন এবং এডমিন কতৃক গৃহিত হলে লগইন করে উপভোগ করুন ধন্যবাদ</p>
+                <button onclick="closePopup()">ঠিক আছে</button>
+            </div>
+        </div>
+
+        <!-- Create Account Modal -->
+        <div id="signupModal">
+            <div class="modal-box">
+                <h3>নতুন একাউন্ট তৈরি করুন</h3>
+                <form onsubmit="handleSignup(event)">
+                    <input type="text" id="regName" placeholder="নাম (৩ থেকে ৩৫ অক্ষর)" minlength="3" maxlength="35" required>
+                    <input type="text" id="regNumber" placeholder="নাম্বার (১১ ডিজিট)" pattern="\d{11}" required>
+                    <input type="text" id="regRoll" placeholder="রোল (৩ ডিজিট)" pattern="\d{3}" required>
+                    <select id="regYear" required>
+                        <option value="">Year নির্বাচন করুন</option>
+                        <option value="1st">1st</option>
+                        <option value="2nd">2nd</option>
+                        <option value="3rd">3rd</option>
+                        <option value="4th">4th</option>
+                    </select>
+                    <input type="url" id="regFacebook" placeholder="Facebook Account Link (ঐচ্ছিক)">
+                    <input type="password" id="regPassword" placeholder="পাসওয়ার্ড" required>
+                    <div class="modal-btns">
+                        <button type="submit" class="btn-submit-reg">সাবমিট</button>
+                        <button type="button" class="btn-close-reg" onclick="toggleSignupModal(false)">বন্ধ করুন</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Admin Panel Modal (Login) -->
+        <div id="adminModal" class="generic-modal">
+            <div class="modal-box" style="width: 400px;">
+                <div id="adminLoginSection">
+                    <h3>এডমিন লগইন</h3>
+                    <form onsubmit="handleAdminLogin(event)">
+                        <input type="email" id="adminEmail" placeholder="ইমেইল দিন" required>
+                        <input type="password" id="adminPassword" placeholder="পাসওয়ার্ড দিন" required>
+                        <div class="modal-btns">
+                            <button type="submit" class="btn-submit-reg">লগইন</button>
+                            <button type="button" class="btn-close-reg" onclick="closeAdminModal()">বন্ধ করুন</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forgot Password Modal -->
+        <div id="forgotModal" class="generic-modal">
+            <div class="modal-box">
+                <h3>পাসওয়ার্ড পুনরুদ্ধার</h3>
+                <input type="text" id="forgotNumber" placeholder="আপনার ১১ ডিজিটের নাম্বার" required>
+                <input type="text" id="forgotRoll" placeholder="আপনার ৩ ডিজিটের রোল" required>
+                <div id="forgotResult" style="margin-bottom: 15px; font-size: 13px; color: #7b83eb; font-weight: bold; text-align: center;"></div>
+                <div class="modal-btns">
+                    <button type="button" class="btn-submit-reg" onclick="checkPassword()">খুঁজুন</button>
+                    <button type="button" class="btn-close-reg" onclick="closeForgotModal()">বন্ধ করুন</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="left-side">
+                <div class="brand-logo">☁ MATH-15</div>
+                <img src="10.gif" alt="MATH-15">
+            </div>
+            <div class="right-side">
+                <div class="nav-links">
+                    <a onclick="openAdminModal()" style="cursor:pointer; color: #7b83eb;">ADMIN PANEL</a>
+                    <a onclick="toggleSignupModal(true)" class="btn-signup">SIGN UP</a>
+                </div>
+                <div class="form-container">
+                    <div class="login-header">
+                        <h2>LOGIN</h2>
+                        <p>Welcome back! Login to begin.</p>
+                    </div>
+                    <form id="loginForm" onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <span class="icon">📞</span>
+                            <input type="text" id="loginNumber" placeholder="নাম্বার (১১ ডিজিট)" pattern="\d{11}" required>
+                        </div>
+                        <div class="form-group">
+                            <span class="icon">🔒</span>
+                            <input type="password" id="loginPassword" placeholder="Password" required>
+                        </div>
+                        <div class="form-options">
+                            <label><input type="checkbox" id="rememberMe"> Remember me</label>
+                            <a onclick="openForgotModal()">Forgot Password?</a>
+                        </div>
+                        <button type="submit" class="btn-login">LOG IN</button>
+                    </form>
+                    <div class="signup-prompt">
+                        Don't have account? <a onclick="toggleSignupModal(true)">Create an account</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= APP SECTION ================= -->
+    <div id="app-section">
+        <div class="app-container">
+            
+            <!-- HOME TAB -->
+            <div id="tab-home" class="tab-content" data-bg="home" style="display:block;">
+                <div class="user-header">
+                    <div class="user-info">
+                        <img id="appUserPic" src="12.png" alt="Profile">
+                        <div class="user-details">
+                            <h4 id="appUserName">Name</h4>
+                            <p>Points: <span id="appUserPoints">0</span> | Roll: <span id="appUserRoll">000</span></p>
+                        </div>
+                    </div>
+                    <div class="coin-box">🪙 <span id="appUserCoins">100</span></div>
+                </div>
+                
+                <div class="video-box">
+                    <video id="homeVideo" src="Video.mp4" controls autoplay loop muted playsinline webkit-playsinline></video>
+                </div>
+                
+                <div class="gallery-box" id="homeGalleryBox">
+                    <img id="homeGalleryImg" class="blackout" src="56.png" alt="Gallery">
+                    <button onclick="showAllPictures()" style="position:absolute; bottom:5px; right:5px; background:#fff; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">View All</button>
+                </div>
+
+                <div class="btn-grid">
+                    <div class="action-btn" onclick="showModalList('rank')">Rank list</div>
+                    <div class="action-btn" onclick="showModalList('classtime')">Class time</div>
+                    <div class="action-btn" onclick="switchTab('class')">Class list</div>
+                    <div class="action-btn" onclick="showModalList('members')">Member list</div>
+                    <div class="action-btn" onclick="showModalList('teachers')">Teacher list</div>
+                    <div class="action-btn" onclick="showModalList('office')">Office staff</div>
+                </div>
+                <div class="btn-game" onclick="openGame()">🎮 Game for You</div>
+            </div>
+
+            <!-- CLASS TAB (Video Player Removed & Scrollable) -->
+            <div id="tab-class" class="tab-content" data-bg="others" style="display:none;">
+                <h3 id="classTabTitle" style="background:#fff; padding:10px; border-radius:8px; margin-bottom:15px; color:#2b3a67; text-align:center;">সকল ক্লাস</h3>
+                
+                <!-- Dynamic Filters -->
+                <select id="filterYear" onchange="updateClassFilters('year')" style="width:100%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #ccc; outline:none;">
+                    <option value="">Year নির্বাচন করুন</option>
+                    <option value="1st">1st Year</option>
+                    <option value="2nd">2nd Year</option>
+                    <option value="3rd">3rd Year</option>
+                    <option value="4th">4th Year</option>
+                </select>
+                <select id="filterSubj" onchange="updateClassFilters('subject')" style="width:100%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #ccc; outline:none;">
+                    <option value="">Subject নির্বাচন করুন</option>
+                </select>
+                <select id="filterChap" onchange="updateClassFilters('chapter')" style="width:100%; padding:10px; margin-bottom:15px; border-radius:5px; border:1px solid #ccc; outline:none;">
+                    <option value="">Chapter নির্বাচন করুন</option>
+                </select>
+
+                <div id="classListContainer"></div>
+            </div>
+
+            <!-- NOTICE TAB -->
+            <div id="tab-notice" class="tab-content" data-bg="others" style="display:none;">
+                <button class="routine-btn" onclick="showRoutine()">Class Routine</button>
+                <button onclick="document.getElementById('chatModal').style.display='flex'" style="width: 100%; background: #00cec9; color: white; padding: 12px; border: none; border-radius: 8px; font-weight: bold; margin-bottom: 15px; cursor: pointer; box-shadow: 0 3px 5px rgba(0,0,0,0.1);">💬 Message Box (Chat)</button>
+                
+                <h4 style="margin-top:5px; color:#333; border-bottom:2px solid #7b83eb; padding-bottom:5px;">Notice List</h4>
+                <div id="noticeListContainer" style="margin-top:10px;"></div>
+            </div>
+
+            <!-- SETTING TAB -->
+            <div id="tab-setting" class="tab-content" data-bg="others" style="display:none;">
+                <div class="user-header" style="justify-content: flex-start; gap: 15px;">
+                    <img id="setPic" src="12.png" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">
+                    <div>
+                        <h3 id="setName">Name</h3>
+                        <p>Roll: <span id="setRoll"></span></p>
+                    </div>
+                </div>
+                
+                <div class="digital-clock" id="clockDiv">
+                    <h2 id="timeTxt">00:00:00</h2>
+                    <p id="dateTxt">তারিখ</p>
+                    <p id="weatherTxt">ঋতু | বাতাস | আদ্রতা</p>
+                </div>
+
+                <!-- PDF and APK boxes added -->
+                <div class="links-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 15px;">
+                    <a href="Pdf.pdf" download class="link-item" style="background:#ff7675; color:white;">
+                        <span style="font-size:24px;">📄</span>
+                        PDF Download
+                    </a>
+                    <a href="Apk.apk" download class="link-item" style="background:#74b9ff; color:white;">
+                        <span style="font-size:24px;">📱</span>
+                        Apk.apk
+                    </a>
+                </div>
+
+                <div class="links-grid" id="appLinksGrid">
+                    <!-- Dynamic Links -->
+                </div>
+                
+                <div style="text-align:center; margin-top:15px;">
+                    <a id="aboutAdminLink" href="#" target="_blank" style="color:#7b83eb; font-weight:bold; text-decoration:none;">About Admin (FB)</a>
+                </div>
+                
+                <button onclick="logout()" style="width:100%; margin-top:20px; background:#ff4757; color:white; padding:12px; border:none; border-radius:8px; font-weight:bold; cursor:pointer; box-shadow:0 3px 5px rgba(0,0,0,0.2);">Logout 🔴</button>
+            </div>
+
+            <!-- BOTTOM NAV -->
+            <nav class="bottom-nav">
+                <div class="nav-item active" onclick="switchTab('home')" id="nav-home">Home</div>
+                <div class="nav-item" onclick="switchTab('class')" id="nav-class">Class</div>
+                <div class="nav-item" onclick="switchTab('notice')" id="nav-notice">Notice</div>
+                <div class="nav-item" onclick="switchTab('setting')" id="nav-setting">Setting</div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Fullscreen Image Overlay -->
+    <div class="fullscreen-overlay" id="fsOverlay">
+        <span class="close-fs" onclick="document.getElementById('fsOverlay').style.display='none'">&times;</span>
+        <img id="fsImage" src="">
+        <div id="fsGalleryGrid" style="display:none; flex-wrap:wrap; gap:10px; padding:20px; max-height:90vh; overflow-y:auto; justify-content:center;"></div>
+    </div>
+
+    <!-- Generic List Modal -->
+    <div class="list-modal" id="listModal">
+        <div class="list-modal-content">
+            <h3 id="listModalTitle" style="margin-bottom:15px; border-bottom:1px solid #ddd; padding-bottom:5px; color:#2b3a67;">List</h3>
+            <div id="listModalBody"></div>
+            <button onclick="document.getElementById('listModal').style.display='none'" style="margin-top:15px; width:100%; padding:10px; background:#e74c3c; color:white; border:none; border-radius:5px; font-weight:bold;">Close</button>
+        </div>
+    </div>
+    
+    <!-- Chat Popup Modal -->
+    <div class="list-modal" id="chatModal">
+        <div class="list-modal-content" style="height: 450px; display: flex; flex-direction: column; background:#fff;">
+            <h3 style="margin-bottom:10px; color:#2b3a67; text-align:center;">Message Box</h3>
+            <div class="msg-box" id="chatBox" style="flex:1;"></div>
+            <div class="msg-input" style="margin-top:10px;">
+                <input type="text" id="chatMsg" placeholder="Write message...">
+                <button onclick="sendMsg()">Send</button>
+            </div>
+            <button onclick="document.getElementById('chatModal').style.display='none'" style="margin-top:15px; padding:10px; background:#ccc; border:none; border-radius:5px; font-weight:bold;">Close</button>
+        </div>
+    </div>
+
+
+    <!-- ================= ADMIN PANEL SECTION ================= -->
+    <div id="admin-section">
+        <div class="admin-dashboard">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>Admin Dashboard</h2>
+                <button onclick="logoutAdmin()" style="background:red; color:white; border:none; padding:5px 10px; border-radius:5px;">Logout</button>
+            </div>
+            
+            <div class="admin-nav">
+                <button onclick="showAdminTab('adminMembers')">Members</button>
+                <button onclick="showAdminTab('adminClasses')">Classes</button>
+                <button onclick="showAdminTab('adminNotices')">Notices/Chat</button>
+                <button onclick="showAdminTab('adminSettings')">Settings (Links/Images)</button>
+            </div>
+
+            <!-- Members Tab -->
+            <div id="adminMembers" class="admin-panel-section" style="display:block;">
+                <h3>Member List</h3>
+                <div id="adminUserListFull" style="overflow-x:auto;"></div>
+            </div>
+            
+            <!-- Classes Tab (Modified for Year/Subject/Chapter) -->
+            <div id="adminClasses" class="admin-panel-section">
+                <div style="background:#fff; padding:20px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.1); max-width:400px; margin-bottom:20px;">
+                    <h3 style="margin-bottom:15px; display:flex; align-items:center; gap:10px;"><b style="background:#333; color:#fff; padding:2px 8px; border-radius:5px;">📘</b> নতুন ক্লাস যোগ করুন</h3>
+                    
+                    <select id="newAdminYear" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none; font-size:14px; color:#333; font-weight:bold;">
+                        <option value="1st">1st Year</option>
+                        <option value="2nd">2nd Year</option>
+                        <option value="3rd">3rd Year</option>
+                        <option value="4th">4th Year</option>
+                    </select>
+                    
+                    <input type="text" id="newAdminSubj" placeholder="Subject (যেমন: Fundamental, Math)" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none;">
+                    
+                    <input type="text" id="newAdminChapter" placeholder="Chapter (যেমন: Logic, Set function)" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none;">
+                    
+                    <input type="text" id="newAdminTitle" placeholder="ক্লাসের নাম (Title)" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none;">
+                    
+                    <input type="text" id="newAdminLink" placeholder="ভিডিও লিংক" style="width:100%; padding:12px; margin-bottom:20px; border-radius:8px; border:1px solid #dcdfe6; outline:none;">
+                    
+                    <button onclick="saveNewAdminClass()" style="width:100%; padding:12px; background:linear-gradient(to right, #d81b60, #8e24aa); color:white; border:none; border-radius:25px; font-weight:bold; font-size:15px; cursor:pointer;">ক্লাস সেভ করুন</button>
+                </div>
+                
+                <h3>Manage Existing Classes</h3>
+                <div id="adminClassList"></div>
+            </div>
+
+            <!-- Notices & Chat -->
+            <div id="adminNotices" class="admin-panel-section">
+                <h3>Notices</h3>
+                <button onclick="addNotice()" style="margin-bottom:10px; background:#2b3a67; color:#fff; padding:8px 12px; border:none; border-radius:5px; cursor:pointer;">+ Add Notice</button>
+                <div id="adminNoticeList"></div>
+                <hr style="margin:20px 0;">
+                <h3>Chat Management</h3>
+                <div id="adminChatList" style="max-height:200px; overflow-y:auto; background:#f9f9f9; padding:10px; border:1px solid #ddd;"></div>
+            </div>
+
+            <!-- Settings -->
+            <div id="adminSettings" class="admin-panel-section">
+                <h3>Images & Links</h3>
+                <button onclick="addGalleryImage()" style="margin:5px; padding:8px; background:#00cec9; color:#fff; border:none; border-radius:5px;">+ Add Home Gallery Image</button>
+                <button onclick="updateAdminFb()" style="margin:5px; padding:8px; background:#0984e3; color:#fff; border:none; border-radius:5px;">Update Admin FB Link</button>
+                <button onclick="updateGameLink()" style="margin:5px; padding:8px; background:#e84393; color:#fff; border:none; border-radius:5px;">Update Game Link</button>
+                
+                <h4 style="margin-top:20px;">App Links</h4>
+                <div id="adminLinksList"></div>
+                
+                <h4 style="margin-top:20px;">Teachers & Office Staff</h4>
+                <button onclick="addStaff('teacher')" style="margin:5px; padding:8px; background:#27ae60; color:#fff; border:none; border-radius:5px;">+ Add Teacher</button>
+                <button onclick="addStaff('office')" style="margin:5px; padding:8px; background:#f39c12; color:#fff; border:none; border-radius:5px;">+ Add Office Staff</button>
+                <div id="adminStaffList" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ================= JAVASCRIPT LOGIC ================= -->
+    <script>
+        // --- FIREBASE CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAIokYGoeaw6jAUv4VS-JlKYB1xfoMdIZY",
+            authDomain: "messapp-dc3a9.firebaseapp.com",
+            databaseURL: "https://messapp-dc3a9-default-rtdb.firebaseio.com",
+            projectId: "messapp-dc3a9",
+            storageBucket: "messapp-dc3a9.firebasestorage.app",
+            messagingSenderId: "767734166417",
+            appId: "1:767734166417:web:b1921b88c8f529c57ce030",
+            measurementId: "G-H4S7MBZT4B"
+        };
+        
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+
+        // Helper to normalize Firebase object/array data into standard JS Array
+        function toArray(val) {
+            if (!val) return [];
+            if (Array.isArray(val)) return val.filter(item => item !== undefined && item !== null);
+            if (typeof val === 'object') return Object.values(val);
+            return [];
+        }
+
+        // Helper Function to sync with Local Storage and Firebase together
+        function setDBData(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+            db.ref(key).set(value).catch(error => {
+                console.error("Firebase Set Error for " + key + ":", error);
+            });
+        }
+
+        // --- Initialization & Data Models ---
+        let currentUser = null;
+        let homeGalleryInterval;
+        let clockInterval;
+
+        // Safe Local Default Data Setup (Does NOT overwrite Firebase on page load)
+        function initData() {
+            if(!localStorage.getItem('eduUsers')) localStorage.setItem('eduUsers', JSON.stringify([]));
+            if(!localStorage.getItem('eduClasses')) localStorage.setItem('eduClasses', JSON.stringify([]));
+            if(!localStorage.getItem('eduNotices')) localStorage.setItem('eduNotices', JSON.stringify([]));
+            if(!localStorage.getItem('eduChat')) localStorage.setItem('eduChat', JSON.stringify([]));
+            if(!localStorage.getItem('eduImages')) localStorage.setItem('eduImages', JSON.stringify(['12.png']));
+            if(!localStorage.getItem('eduStaff')) localStorage.setItem('eduStaff', JSON.stringify([]));
+            if(!localStorage.getItem('eduLinks')) localStorage.setItem('eduLinks', JSON.stringify([
+                {name:'Gemini', url:'https://gemini.google.com'}, {name:'ChatGPT', url:'https://chat.openai.com'},
+                {name:'YouTube', url:'https://youtube.com'}, {name:'Facebook', url:'https://facebook.com'}
+            ]));
+            if(!localStorage.getItem('adminMeta')) localStorage.setItem('adminMeta', JSON.stringify({fb:'https://facebook.com', gameTitle:'Play Game', gameUrl:'#'}));
+        }
+        initData();
+
+        // Realtime Sync from Firebase to Local Storage with error handling
+        db.ref().on('value', (snapshot) => {
+            const data = snapshot.val() || {};
+
+            const users = toArray(data.eduUsers).map(u => ({
+                ...u,
+                points: Number(u.points) || 0,
+                coins: Number(u.coins) || 0,
+                classesWatched: u.classesWatched || {}
+            }));
+            localStorage.setItem('eduUsers', JSON.stringify(users));
+            localStorage.setItem('eduClasses', JSON.stringify(toArray(data.eduClasses)));
+            localStorage.setItem('eduNotices', JSON.stringify(toArray(data.eduNotices)));
+            localStorage.setItem('eduChat', JSON.stringify(toArray(data.eduChat)));
+            localStorage.setItem('eduStaff', JSON.stringify(toArray(data.eduStaff)));
+
+            if (data.eduImages) {
+                localStorage.setItem('eduImages', JSON.stringify(toArray(data.eduImages)));
+            } else {
+                db.ref('eduImages').set(JSON.parse(localStorage.getItem('eduImages')));
+            }
+
+            if (data.eduLinks) {
+                localStorage.setItem('eduLinks', JSON.stringify(toArray(data.eduLinks)));
+            } else {
+                db.ref('eduLinks').set(JSON.parse(localStorage.getItem('eduLinks')));
+            }
+
+            if (data.adminMeta) {
+                localStorage.setItem('adminMeta', JSON.stringify(data.adminMeta));
+            } else {
+                db.ref('adminMeta').set(JSON.parse(localStorage.getItem('adminMeta')));
+            }
+
+            // Re-render App / Admin UI on realtime data changes
+            if (currentUser) {
+                let freshUser = users.find(u => u.number === currentUser.number);
+                if (freshUser) {
+                    currentUser = freshUser;
+                    localStorage.setItem('activeUser', JSON.stringify(currentUser));
+                    if (document.getElementById('app-section').style.display === 'block') {
+                        loadUserData();
+                        if (document.getElementById('tab-class').style.display === 'block') updateClassFilters('sync');
+                        if (document.getElementById('tab-notice').style.display === 'block') loadNotices();
+                    }
+                }
+            }
+            if (document.getElementById('admin-section').style.display === 'block') {
+                if(document.getElementById('adminMembers').style.display === 'block') renderAdminMembers();
+                if(document.getElementById('adminClasses').style.display === 'block') renderAdminClasses();
+                if(document.getElementById('adminNotices').style.display === 'block') renderAdminNotices();
+                if(document.getElementById('adminSettings').style.display === 'block') renderAdminSettings();
+            }
+            if(document.getElementById('chatModal').style.display === 'flex') loadChat();
+        }, (error) => {
+            console.error("Firebase Database Connection/Permission Error: ", error);
+        });
+
+        let popupTimer;
+        window.addEventListener('DOMContentLoaded', () => {
+            let popupSound = new Audio('sound1.mp3'); 
+            popupSound.play().catch(e => console.log("Audio play blocked"));
+            setTimeout(() => { popupSound.pause(); popupSound.currentTime = 0; }, 3000);
+            popupTimer = setTimeout(() => { closePopup(); }, 20000);
+
+            const savedNumber = localStorage.getItem('savedNumber');
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            const activeUserStr = localStorage.getItem('activeUser');
+            
+            if(savedNumber && document.getElementById('loginNumber')) {
+                document.getElementById('loginNumber').value = savedNumber;
+                document.getElementById('rememberMe').checked = true;
+            }
+            
+            if(isLoggedIn === 'admin') {
+                openAdminDirectly();
+            } else if (isLoggedIn === 'user' && activeUserStr) {
+                currentUser = JSON.parse(activeUserStr);
+                if(!currentUser.classesWatched) currentUser.classesWatched = {};
+                let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+                let freshUser = users.find(u => u.number === currentUser.number);
+                if(freshUser) {
+                    if(freshUser.status === 'accepted') {
+                        currentUser = freshUser;
+                        openApp();
+                    } else {
+                        logout();
+                    }
+                } else {
+                    openApp();
+                }
+            }
+        });
+
+        function closePopup() { const overlay = document.getElementById('popupOverlay'); if(overlay) overlay.style.display = 'none'; clearTimeout(popupTimer); }
+        function toggleSignupModal(show) { document.getElementById('signupModal').style.display = show ? 'flex' : 'none'; }
+        
+        function handleSignup(event) {
+            event.preventDefault();
+            let sound1 = new Audio('sound1.mp3'); sound1.play().catch(e => console.log(e));
+            const newUser = {
+                name: document.getElementById('regName').value,
+                number: document.getElementById('regNumber').value,
+                roll: document.getElementById('regRoll').value,
+                year: document.getElementById('regYear').value,
+                facebook: document.getElementById('regFacebook').value,
+                password: document.getElementById('regPassword').value,
+                status: 'pending',
+                points: 0, coins: 0, profilePic: '12.png',
+                classesWatched: {} 
+            };
+            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+            users.push(newUser);
+            setDBData('eduUsers', users);
+            alert('সফলভাবে একাউন্ট তৈরি হয়েছে! এডমিন অ্যাপ্রুভ করার পর আপনি লগইন করতে পারবেন।');
+            toggleSignupModal(false);
+            event.target.reset();
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const number = document.getElementById('loginNumber').value;
+            const password = document.getElementById('loginPassword').value;
+            const remember = document.getElementById('rememberMe').checked;
+            let sound2 = new Audio('sound2.mp3'); sound2.play().catch(e => console.log(e));
+            
+            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+            let foundUser = users.find(u => u.number === number && u.password === password);
+            
+            if(foundUser) {
+                if(foundUser.status === 'accepted') {
+                    if(remember) localStorage.setItem('savedNumber', number);
+                    else localStorage.removeItem('savedNumber');
+                    
+                    if(foundUser.coins === 0 && foundUser.points === 0 && !foundUser.bonusGiven) {
+                        foundUser.coins = 100;
+                        foundUser.bonusGiven = true;
+                        setDBData('eduUsers', users);
+                    }
+                    
+                    if(!foundUser.classesWatched) foundUser.classesWatched = {};
+                    currentUser = foundUser;
+                    localStorage.setItem('activeUser', JSON.stringify(currentUser));
+                    localStorage.setItem('isLoggedIn', 'user');
+                    openApp();
+                } else {
+                    alert('আপনার একাউন্টটি এখনো এডমিন কতৃক গৃহিত (Accept) হয়নি।');
+                }
+            } else {
+                alert('ভুল নাম্বার অথবা পাসওয়ার্ড!');
+            }
+        }
+
+        function openForgotModal() { let sound3 = new Audio('sound3.mp3'); sound3.play().catch(e => console.log(e)); document.getElementById('forgotModal').style.display = 'flex'; }
+        function closeForgotModal() { document.getElementById('forgotModal').style.display = 'none'; document.getElementById('forgotNumber').value = ''; document.getElementById('forgotRoll').value = ''; document.getElementById('forgotResult').innerText = ''; }
+        function checkPassword() { const num = document.getElementById('forgotNumber').value; const roll = document.getElementById('forgotRoll').value; let users = JSON.parse(localStorage.getItem('eduUsers')) || []; let user = users.find(u => u.number === num && u.roll === roll); if(user) { document.getElementById('forgotResult').innerText = 'আপনার পাসওয়ার্ড হলো: ' + user.password; } else { document.getElementById('forgotResult').innerText = 'সঠিক নাম্বার ও রোল পাওয়া যায়নি!'; } }
+
+        function openApp() {
+            // Fullscreen API Trigger
+            try {
+                let elem = document.documentElement;
+                if (!document.fullscreenElement) {
+                    if (elem.requestFullscreen) { elem.requestFullscreen(); }
+                    else if (elem.webkitRequestFullscreen) { elem.webkitRequestFullscreen(); }
+                    else if (elem.msRequestFullscreen) { elem.msRequestFullscreen(); }
+                }
+            } catch(e) {}
+
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('admin-section').style.display = 'none';
+            document.getElementById('app-section').style.display = 'block';
+            let savedTab = localStorage.getItem('currentTab') || 'home';
+            loadUserData();
+            switchTab(savedTab);
+            startClock();
+            startGalleryAnim();
+            try { document.getElementById('homeVideo').play(); }catch(e){}
+        }
+
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            localStorage.removeItem('activeUser');
+            location.reload();
+        }
+
+        function loadUserData() {
+            if(!currentUser) return;
+            document.getElementById('appUserName').innerText = currentUser.name;
+            document.getElementById('appUserRoll').innerText = currentUser.roll;
+            document.getElementById('appUserPoints').innerText = currentUser.points;
+            document.getElementById('appUserCoins').innerText = currentUser.coins;
+            document.getElementById('appUserPic').src = currentUser.profilePic;
+            
+            document.getElementById('setName').innerText = currentUser.name;
+            document.getElementById('setRoll').innerText = currentUser.roll;
+            document.getElementById('setPic').src = currentUser.profilePic;
+            
+            let meta = JSON.parse(localStorage.getItem('adminMeta')) || {fb:'https://facebook.com'};
+            document.getElementById('aboutAdminLink').href = meta.fb;
+            loadAppLinks();
+        }
+
+        function switchTab(tabId) {
+            localStorage.setItem('currentTab', tabId);
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(`tab-${tabId}`).style.display = 'block';
+            document.getElementById(`nav-${tabId}`).classList.add('active');
+            
+            if(tabId === 'class') loadClasses();
+            if(tabId === 'notice') { loadChat(); loadNotices(); }
+        }
+
+        function startGalleryAnim() {
+            clearInterval(homeGalleryInterval);
+            let imgs = JSON.parse(localStorage.getItem('eduImages')) || ['12.png'];
+            let imgEl = document.getElementById('homeGalleryImg');
+            let i = 0;
+            if(imgs.length > 0) imgEl.src = imgs[0];
+            homeGalleryInterval = setInterval(() => {
+                let currentImgs = JSON.parse(localStorage.getItem('eduImages')) || ['12.png'];
+                if(currentImgs.length > 1) {
+                    i = (i + 1) % currentImgs.length;
+                    imgEl.src = currentImgs[i];
+                }
+            }, 5000);
+        }
+
+        function showAllPictures() {
+            let imgs = JSON.parse(localStorage.getItem('eduImages')) || ['12.png'];
+            let fs = document.getElementById('fsOverlay');
+            let grid = document.getElementById('fsGalleryGrid');
+            let fsImg = document.getElementById('fsImage');
+            fsImg.style.display = 'none';
+            grid.style.display = 'flex';
+            grid.innerHTML = '';
+            imgs.forEach(src => {
+                let img = document.createElement('img');
+                img.src = src;
+                img.style.width = '100px'; img.style.height = '100px'; img.style.objectFit = 'cover'; img.style.cursor='pointer';
+                img.onclick = () => { grid.style.display='none'; fsImg.style.display='block'; fsImg.src = src; };
+                grid.appendChild(img);
+            });
+            fs.style.display = 'flex';
+        }
+
+        function openGame() {
+            let meta = JSON.parse(localStorage.getItem('adminMeta')) || {};
+            if(meta.gameUrl && meta.gameUrl !== '#') window.open(meta.gameUrl, '_blank');
+            else alert('No game linked by admin.');
+        }
+
+        function showModalList(type) {
+            let modal = document.getElementById('listModal');
+            let title = document.getElementById('listModalTitle');
+            let body = document.getElementById('listModalBody');
+            body.innerHTML = '';
+            
+            if(type === 'rank' || type === 'members') {
+                title.innerText = type === 'rank' ? 'Rank List' : 'Member List';
+                let users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted');
+                if(type === 'rank') users = users.filter(u => u.points > 0).sort((a,b) => b.points - a.points);
+                
+                let sortedForRank = [...users].sort((a,b)=>b.points-a.points);
+                users.forEach((u) => {
+                    let rnk = sortedForRank.findIndex(x => x.number === u.number) + 1;
+                    body.innerHTML += `
+                    <div style="display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #eee;">
+                        <img src="${u.profilePic}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                        <div style="flex:1;">
+                            <b>${u.name}</b> (Roll: ${u.roll})<br>
+                            <span style="font-size:11px; color:#555;">Rank: ${rnk} | Points: ${u.points} | Coins: ${u.coins}</span>
+                        </div>
+                        ${u.facebook ? `<a href="${u.facebook}" target="_blank">FB</a>` : ''}
+                    </div>`;
+                });
+            } else if (type === 'classtime') {
+                title.innerText = 'My Class Time';
+                let watched = (currentUser && currentUser.classesWatched) ? currentUser.classesWatched : {};
+                if(Object.keys(watched).length === 0) body.innerHTML = '<p>No classes watched yet.</p>';
+                for(let cid in watched) {
+                    body.innerHTML += `<div style="padding:10px; border-bottom:1px solid #ddd; font-weight:bold;">Class ID: ${cid} <span style="float:right; color:#7b83eb;">${watched[cid]} mins</span></div>`;
+                }
+            } else if (type === 'teachers' || type === 'office') {
+                title.innerText = type === 'teachers' ? 'Teacher List' : 'Office Staff';
+                let staff = (JSON.parse(localStorage.getItem('eduStaff')) || []).filter(s => type === 'teachers' ? (s.type === 'teacher' || s.type === 'teachers') : s.type === type);
+                staff.forEach(s => {
+                    body.innerHTML += `
+                    <div style="display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #eee;">
+                        <img src="${s.pic}" style="width:50px; height:50px; border-radius:50%; object-fit:cover;">
+                        <div>
+                            <b style="color:#2b3a67;">${s.name}</b><br>
+                            ${s.number} | <a href="${s.fb}" target="_blank" style="color:#7b83eb;">FB Link</a>
+                        </div>
+                    </div>`;
+                });
+            }
+            modal.style.display = 'flex';
+        }
+
+        // --- Modified Class Logic for Filtering & Direct YouTube Redirect ---
+        function loadClasses() {
+            document.getElementById('filterYear').value = '';
+            document.getElementById('filterSubj').innerHTML = '<option value="">Subject নির্বাচন করুন</option>';
+            document.getElementById('filterChap').innerHTML = '<option value="">Chapter নির্বাচন করুন</option>';
+            updateClassFilters('init');
+        }
+
+        function updateClassFilters(changed) {
+            let allCls = JSON.parse(localStorage.getItem('eduClasses')) || [];
+            let fYear = document.getElementById('filterYear').value;
+            let fSubj = document.getElementById('filterSubj').value;
+            let fChap = document.getElementById('filterChap').value;
+
+            if (changed === 'year') {
+                let subjects = [...new Set(allCls.filter(c => c.year === fYear).map(c => c.subject))];
+                document.getElementById('filterSubj').innerHTML = '<option value="">Subject নির্বাচন করুন</option>' + subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+                document.getElementById('filterChap').innerHTML = '<option value="">Chapter নির্বাচন করুন</option>';
+                fSubj = ''; fChap = '';
+            } else if (changed === 'subject') {
+                let chapters = [...new Set(allCls.filter(c => c.year === fYear && c.subject === fSubj).map(c => c.chapter))];
+                document.getElementById('filterChap').innerHTML = '<option value="">Chapter নির্বাচন করুন</option>' + chapters.map(ch => `<option value="${ch}">${ch}</option>`).join('');
+                fChap = '';
+            }
+
+            let container = document.getElementById('classListContainer');
+            container.innerHTML = '';
+            
+            let filtered = allCls;
+            if (fYear) filtered = filtered.filter(c => c.year === fYear);
+            if (fSubj) filtered = filtered.filter(c => c.subject === fSubj);
+            if (fChap) filtered = filtered.filter(c => c.chapter === fChap);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<p style="text-align:center; padding:20px; color:#888;">কোনো ক্লাস পাওয়া যায়নি।</p>`;
+                return;
+            }
+            
+            filtered.forEach(c => {
+                let breadcrumb = `${c.year || ''} ${c.subject ? ' > '+c.subject : ''} ${c.chapter ? ' > '+c.chapter : ''}`;
+                container.innerHTML += `
+                <div class="class-item" onclick="playClass('${c.id}', '${c.ytLink}')">
+                    <div>
+                        <b style="color:#2b3a67; font-size:16px;">${c.title}</b><br>
+                        <span style="font-size:12px; color:#666;">${breadcrumb}</span>
+                    </div>
+                    <div style="background:#ff4757; color:white; padding:8px 15px; border-radius:20px; font-weight:bold; font-size:12px;">▶ Play</div>
+                </div>`;
+            });
+        }
+
+        function playClass(id, ytLink) {
+            if(currentUser.coins < 20) {
+                alert("আপনার পর্যাপ্ত কয়েন নেই! ভিডিও প্লে করতে ২০ কয়েন প্রয়োজন।");
+                return;
+            }
+            currentUser.coins -= 20;
+            currentUser.points += 20;
+            if(!currentUser.classesWatched) currentUser.classesWatched = {};
+            currentUser.classesWatched[id] = (currentUser.classesWatched[id] || 0) + 45; 
+            updateUserStorage();
+            loadUserData();
+            
+            let targetUrl = ytLink.trim();
+            if (!/^https?:\/\//i.test(targetUrl)) {
+                targetUrl = 'https://' + targetUrl;
+            }
+            window.open(targetUrl, '_blank');
+        }
+        
+        function updateUserStorage() {
+            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+            let idx = users.findIndex(u => u.number === currentUser.number);
+            if(idx > -1) { 
+                users[idx] = currentUser; 
+                setDBData('eduUsers', users);
+            }
+        }
+
+        function showRoutine() {
+            let body = document.getElementById('listModalBody');
+            document.getElementById('listModalTitle').innerText = "Class Routine";
+            body.innerHTML = `
+            <table width="100%" border="1" cellspacing="0" cellpadding="5" style="text-align:center;">
+                <tr style="background:#2b3a67; color:white;"><th>Day</th><th>10.15-11.00</th><th>11.00-11.45</th><th>11.45-12.30</th><th>12.30-1.15</th></tr>
+                <tr><td>রবিবার</td><td>নেই</td><td>নেই</td><td>নেই</td><td>NMH2(SHI)</td></tr>
+                <tr><td>সোমবার</td><td>নেই</td><td>নেই</td><td>নেই</td><td>NMH2(SHI)</td></tr>
+                <tr><td>মঙ্গলবার</td><td>H2(RS)</td><td>H2(R.S)</td><td>H2(SHI)</td><td>NMH2(Chem)</td><td>নেই</td></tr>
+                <tr><td>বুধবার</td><td>নেই</td><td>নেই</td><td>নেই</td><td>NMH2(SHI)</td><td>নেই</td></tr>
+                <tr><td>বৃহস্পতিবার</td><td>H2(RS)</td><td>H2(SHI)</td><td>Chem</td><td>Phy</td></tr>
+            </table>`;
+            document.getElementById('listModal').style.display = 'flex';
+        }
+
+        function loadChat() {
+            let chats = JSON.parse(localStorage.getItem('eduChat')) || [];
+            let box = document.getElementById('chatBox');
+            box.innerHTML = '';
+            chats.forEach(c => {
+                let isMe = currentUser && c.sender === currentUser.name;
+                box.innerHTML += `<div class="msg-item" style="${isMe ? 'background:#dbe4f0; text-align:right;' : ''}">
+                    <b style="color:#2b3a67;">${c.sender}:</b> ${c.msg} 
+                    <span style="display:block; font-size:10px; color:#888; margin-top:3px;">${c.time}</span>
+                </div>`;
+            });
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendMsg() {
+            let input = document.getElementById('chatMsg');
+            let msg = input.value.trim();
+            if(!msg || !currentUser) return;
+            let chats = JSON.parse(localStorage.getItem('eduChat')) || [];
+            chats.push({sender: currentUser.name, msg: msg, time: new Date().toLocaleTimeString('bn-BD')});
+            setDBData('eduChat', chats);
+            input.value = '';
+            loadChat();
+        }
+
+        function loadNotices() {
+            let notices = JSON.parse(localStorage.getItem('eduNotices')) || [];
+            let box = document.getElementById('noticeListContainer');
+            box.innerHTML = notices.map(n => `
+                <div style="background:#fff; padding:12px; border-radius:10px; margin-bottom:10px; box-shadow:0 3px 6px rgba(0,0,0,0.08); border-left: 4px solid #e84393;">
+                    <b style="color:#d35400; font-size:15px; display:block; margin-bottom:5px;">📌 ${n.title}</b>
+                    <span style="font-size:13px; color:#2980b9; line-height:1.5;">${n.desc}</span>
+                </div>
+            `).join('');
+        }
+
+        function loadAppLinks() {
+            let links = JSON.parse(localStorage.getItem('eduLinks')) || [];
+            let grid = document.getElementById('appLinksGrid');
+            grid.innerHTML = '';
+            
+            const icons = {'Facebook': '📘', 'YouTube': '▶️', 'Gemini': '✨', 'ChatGPT': '🤖'};
+            
+            links.forEach(l => {
+                let icon = icons[l.name] || '🔗';
+                grid.innerHTML += `<a href="${l.url}" target="_blank" class="link-item">
+                    <span style="font-size:24px;">${icon}</span>
+                    ${l.name}
+                </a>`;
+            });
+            
+            if(currentUser && currentUser.name === 'Admin') { 
+                grid.innerHTML += `<a href="#" onclick="openAdminDirectly()" class="link-item" style="background:#ffdddd; color:red;"><span style="font-size:24px;">⚙️</span> Admin Panel</a>`;
+            }
+        }
+
+        function startClock() {
+            clearInterval(clockInterval);
+            const daysBn = ['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+            const monthsBn = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+            const seasons = ['শীত','বসন্ত','গ্রীষ্ম','বর্ষা','শরৎ','হেমন্ত'];
+            
+            clockInterval = setInterval(() => {
+                let d = new Date();
+                document.getElementById('timeTxt').innerText = d.toLocaleTimeString('bn-BD');
+                document.getElementById('dateTxt').innerText = `${daysBn[d.getDay()]}, ${d.getDate()} ${monthsBn[d.getMonth()]} ${d.getFullYear()}`;
+                
+                let w = 10 + (d.getSeconds() % 5);
+                let h = 60 + (d.getSeconds() % 10);
+                let sIdx = Math.floor(d.getMonth() / 2);
+                document.getElementById('weatherTxt').innerText = `ঋতু: ${seasons[sIdx]} | বাতাস: ${w} km/h | আদ্রতা: ${h}%`;
+            }, 1000);
+        }
+
+        // ================= ADMIN LOGIC =================
+        function openAdminModal() { document.getElementById('adminModal').style.display = 'flex'; }
+        function closeAdminModal() { document.getElementById('adminModal').style.display = 'none'; }
+        
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('adminEmail').value;
+            const password = document.getElementById('adminPassword').value;
+            if(email === 'math@admin.com' && password === 'Admin123') {
+                localStorage.setItem('isLoggedIn', 'admin');
+                closeAdminModal();
+                openAdminDirectly();
+            } else { alert('ভুল ইমেইল অথবা পাসওয়ার্ড!'); }
+        }
+
+        function openAdminDirectly() {
+            try {
+                let elem = document.documentElement;
+                if (!document.fullscreenElement) {
+                    if (elem.requestFullscreen) { elem.requestFullscreen(); }
+                    else if (elem.webkitRequestFullscreen) { elem.webkitRequestFullscreen(); }
+                    else if (elem.msRequestFullscreen) { elem.msRequestFullscreen(); }
+                }
+            } catch(e) {}
+
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('app-section').style.display = 'none';
+            document.getElementById('admin-section').style.display = 'block';
+            showAdminTab('adminMembers');
+        }
+
+        function logoutAdmin() { localStorage.removeItem('isLoggedIn'); location.reload(); }
+
+        function showAdminTab(tabId) {
+            document.querySelectorAll('.admin-panel-section').forEach(el => el.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+            if(tabId === 'adminMembers') renderAdminMembers();
+            if(tabId === 'adminClasses') renderAdminClasses();
+            if(tabId === 'adminNotices') renderAdminNotices();
+            if(tabId === 'adminSettings') renderAdminSettings();
+        }
+
+        function renderAdminMembers() {
+            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+            let html = `<table><tr><th>Pic</th><th>Name/Roll</th><th>Pass/Phone</th><th>Points/Coins</th><th>Status</th><th>Actions</th></tr>`;
+            users.forEach((u, i) => {
+                html += `<tr>
+                    <td><img src="${u.profilePic}" style="width:30px;height:30px;cursor:pointer;" onclick="updateProfilePic(${i})"><br><small>Click to edit</small></td>
+                    <td>${u.name}<br>Roll: ${u.roll}<br>Yr: ${u.year}</td>
+                    <td>${u.password}<br>${u.number}</td>
+                    <td>Pt: ${u.points}<br>Cn: ${u.coins} <button onclick="addCoin(${i})" style="font-size:10px; background:#4caf50; color:white; border:none; padding:3px; border-radius:3px;">+Coin</button></td>
+                    <td><b>${u.status}</b></td>
+                    <td>
+                        ${u.status === 'pending' ? `<button onclick="changeStatus(${i}, 'accepted')" style="background:green;color:white;border:none;padding:5px;border-radius:3px;margin-bottom:3px;">Accept</button><br>` : ''}
+                        <button onclick="changeStatus(${i}, 'delete')" style="background:red;color:white;border:none;padding:5px;border-radius:3px;">Del</button>
+                    </td>
+                </tr>`;
+            });
+            html += `</table>`;
+            document.getElementById('adminUserListFull').innerHTML = html;
+        }
+
+        function changeStatus(i, act) {
+            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+            if(act==='accepted') users[i].status = 'accepted';
+            else users.splice(i, 1);
+            setDBData('eduUsers', users);
+            renderAdminMembers();
+        }
+
+        function addCoin(i) {
+            let amt = parseInt(prompt("কত কয়েন যোগ করবেন?"));
+            if(amt) {
+                let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+                users[i].coins += amt;
+                setDBData('eduUsers', users);
+                renderAdminMembers();
+            }
+        }
+        function updateProfilePic(i) {
+            let link = prompt("নতুন প্রোফাইল পিকচার লিংক দিন:");
+            if(link) {
+                let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+                users[i].profilePic = link;
+                setDBData('eduUsers', users);
+                renderAdminMembers();
+            }
+        }
+
+        function saveNewAdminClass() {
+            let year = document.getElementById('newAdminYear').value;
+            let subject = document.getElementById('newAdminSubj').value;
+            let chapter = document.getElementById('newAdminChapter').value;
+            let title = document.getElementById('newAdminTitle').value;
+            let link = document.getElementById('newAdminLink').value;
+            
+            if(!subject || !chapter || !title || !link) { alert("দয়া করে সবগুলো তথ্য প্রদান করুন।"); return; }
+            
+            let cls = JSON.parse(localStorage.getItem('eduClasses')) || [];
+            cls.push({id: Date.now().toString(), year: year, subject: subject, chapter: chapter, title: title, ytLink: link});
+            setDBData('eduClasses', cls);
+            
+            alert('ক্লাস সফলভাবে যোগ করা হয়েছে!');
+            document.getElementById('newAdminTitle').value = '';
+            document.getElementById('newAdminLink').value = '';
+            document.getElementById('newAdminSubj').value = '';
+            document.getElementById('newAdminChapter').value = '';
+            renderAdminClasses();
+        }
+
+        function renderAdminClasses() {
+            let cls = JSON.parse(localStorage.getItem('eduClasses')) || [];
+            let html = `<table><tr><th>Year</th><th>Subject</th><th>Chapter</th><th>Title</th><th>Action</th></tr>`;
+            cls.forEach((c, i) => {
+                html += `<tr><td>${c.year || ''}</td><td>${c.subject || ''}</td><td>${c.chapter || ''}</td><td>${c.title}</td><td><button onclick="delClass(${i})" style="background:red; color:white; border:none; padding:5px; border-radius:3px;">Del</button></td></tr>`;
+            });
+            document.getElementById('adminClassList').innerHTML = html + "</table>";
+        }
+        function delClass(i) {
+            let cls = JSON.parse(localStorage.getItem('eduClasses')) || [];
+            cls.splice(i, 1);
+            setDBData('eduClasses', cls);
+            renderAdminClasses();
+        }
+
+        function renderAdminNotices() {
+            let nts = JSON.parse(localStorage.getItem('eduNotices')) || [];
+            let h1 = `<table><tr><th>Title</th><th>Desc</th><th>Action</th></tr>`;
+            nts.forEach((n, i) => h1 += `<tr><td>${n.title}</td><td>${n.desc}</td><td><button onclick="delNot(${i})" style="background:red; color:white; border:none; padding:5px; border-radius:3px;">Del</button></td></tr>`);
+            document.getElementById('adminNoticeList').innerHTML = h1 + "</table>";
+            
+            let cht = JSON.parse(localStorage.getItem('eduChat')) || [];
+            let h2 = '';
+            cht.forEach((c, i) => h2 += `<div style="padding:5px; border-bottom:1px solid #ccc;"><b>${c.sender}:</b> ${c.msg} <button onclick="delChat(${i})" style="color:white; background:red; border:none; font-size:10px; padding:3px; border-radius:3px;">X</button></div>`);
+            document.getElementById('adminChatList').innerHTML = h2;
+        }
+        function addNotice() {
+            let title = prompt("Notice Title:");
+            let desc = prompt("Description:");
+            if(title) {
+                let nts = JSON.parse(localStorage.getItem('eduNotices')) || [];
+                nts.push({title, desc});
+                setDBData('eduNotices', nts);
+                renderAdminNotices();
+            }
+        }
+        function delNot(i) { let nts = JSON.parse(localStorage.getItem('eduNotices')) || []; nts.splice(i,1); setDBData('eduNotices', nts); renderAdminNotices(); }
+        function delChat(i) { let cht = JSON.parse(localStorage.getItem('eduChat')) || []; cht.splice(i,1); setDBData('eduChat', cht); renderAdminNotices(); }
+
+        function renderAdminSettings() {
+            let stf = JSON.parse(localStorage.getItem('eduStaff')) || [];
+            let h = `<table><tr><th>Type</th><th>Name</th><th>Phone</th><th>Action</th></tr>`;
+            stf.forEach((s, i) => h += `<tr><td>${s.type}</td><td>${s.name}</td><td>${s.number}</td><td><button onclick="delStaff(${i})" style="background:red; color:white; border:none; padding:5px; border-radius:3px;">Del</button></td></tr>`);
+            document.getElementById('adminStaffList').innerHTML = h + "</table>";
+        }
+        function addGalleryImage() {
+            let lnk = prompt("Image Link:");
+            if(lnk) {
+                let imgs = JSON.parse(localStorage.getItem('eduImages')) || [];
+                imgs.push(lnk);
+                setDBData('eduImages', imgs);
+                alert('Added. Will reflect on home.');
+            }
+        }
+        function updateAdminFb() {
+            let lnk = prompt("Admin FB Link:");
+            if(lnk) {
+                let m = JSON.parse(localStorage.getItem('adminMeta')) || {}; m.fb = lnk;
+                setDBData('adminMeta', m);
+            }
+        }
+        function updateGameLink() {
+            let lnk = prompt("Game URL:");
+            if(lnk) {
+                let m = JSON.parse(localStorage.getItem('adminMeta')) || {}; m.gameUrl = lnk;
+                setDBData('adminMeta', m);
+            }
+        }
+        function addStaff(type) {
+            let name = prompt("Name:");
+            let num = prompt("Number:");
+            let fb = prompt("FB Link:");
+            let pic = prompt("Pic Link (or leave blank for default):") || '12.png';
+            if(name) {
+                let stf = JSON.parse(localStorage.getItem('eduStaff')) || [];
+                stf.push({type, name, number: num, fb, pic});
+                setDBData('eduStaff', stf);
+                renderAdminSettings();
+            }
+        }
+        function delStaff(i) { let stf = JSON.parse(localStorage.getItem('eduStaff')) || []; stf.splice(i,1); setDBData('eduStaff', stf); renderAdminSettings(); }
+    </script>
+</body>
+</html>
