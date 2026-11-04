@@ -15,11 +15,11 @@
     <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
     
     <style>
-        /* --- Original Login CSS (Unchanged & Modified for Fullscreen) --- */
+        /* --- Original Login CSS (Unchanged & Modified for Fullscreen & Smooth Scroll) --- */
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #eef2f7; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 0; margin: 0; overflow: hidden; }
-        #login-section { display: flex; justify-content: center; align-items: center; width: 100%; height: 100vh; padding: 15px; box-sizing: border-box; }
-        .container { display: flex; width: 850px; max-width: 100%; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); }
+        body { background-color: #eef2f7; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 0; margin: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        #login-section { display: flex; justify-content: center; align-items: center; width: 100%; min-height: 100vh; padding: 15px; box-sizing: border-box; overflow-y: auto; }
+        .container { display: flex; width: 850px; max-width: 100%; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); margin: auto; }
         .left-side { flex: 1; position: relative; background: #dbe4f0; display: flex; flex-direction: column; }
         .brand-logo { position: absolute; top: 20px; left: 20px; color: #ffffff; font-weight: 600; font-size: 12px; display: flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, 0.2); padding: 6px 14px; border-radius: 20px; backdrop-filter: blur(4px); }
         .left-side img { width: 100%; height: 100%; object-fit: cover; }
@@ -45,8 +45,8 @@
         .popup-box b { display: block; font-size: 18px; margin-bottom: 10px; color: #2b3a67; }
         .popup-box p { font-size: 13px; color: #555; line-height: 1.5; margin-bottom: 20px; }
         .popup-box button { padding: 8.20px; background: #7b83eb; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
-        #signupModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('2.jpg') no-repeat center center/cover; justify-content: center; align-items: center; z-index: 1001; }
-        .modal-box { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 12px; width: 380px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        #signupModal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('2.jpg') no-repeat center center/cover; justify-content: center; align-items: center; z-index: 1001; overflow-y: auto; padding: 20px 0; }
+        .modal-box { background: rgba(255, 255, 255, 0.95); padding: 30px; border-radius: 12px; width: 380px; max-width: 95%; box-shadow: 0 10px 25px rgba(0,0,0,0.3); margin: auto; }
         .modal-box h3 { margin-bottom: 15px; color: #2b3a67; text-align: center; }
         .modal-box input, .modal-box select { width: 100%; padding: 10px; margin-bottom: 12px; border: 1px solid #dcdfe6; border-radius: 6px; outline: none; }
         .modal-btns { display: flex; gap: 10px; }
@@ -56,16 +56,16 @@
         .generic-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: url('2.gif') no-repeat center center/cover; justify-content: center; align-items: center; z-index: 1002; }
         @media (max-width: 768px) { .container { flex-direction: column; width: 100%; } .left-side { height: 220px; } .right-side { padding: 25px; } }
 
-        /* --- App CSS (Modified for Smooth Scrolling) --- */
-        #app-section, #admin-section { display: none; width: 100%; height: 100vh; height: 100dvh; position: relative; overflow: hidden; background: #eef2f7; }
+        /* --- App CSS (Modified for Easy Up-Down Movement / Scrolling) --- */
+        #app-section, #admin-section { display: none; width: 100%; min-height: 100vh; position: relative; background: #eef2f7; }
         
-        .app-container { width: 100%; max-width: 450px; height: 100vh; height: 100dvh; background: #fff; margin: 0 auto; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); overflow: hidden; }
+        .app-container { width: 100%; max-width: 450px; min-height: 100vh; background: #fff; margin: 0 auto; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); }
         
-        .tab-content { flex: 1; min-height: 0; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y; padding: 15px; padding-bottom: 90px; background-size: 100% 100%; background-position: center; background-attachment: scroll; transition: opacity 0.3s ease; }
+        .tab-content { flex: 1; width: 100%; min-height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 15px; padding-bottom: 95px; background-size: cover; background-position: center; background-attachment: fixed; transition: opacity 0.3s ease; }
         .tab-content[data-bg="home"] { background-image: url('3.gif'); }
         .tab-content[data-bg="others"] { background-image: url('12.png'); }
         
-        .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ddd; z-index: 10; }
+        .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 450px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ddd; z-index: 99; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); }
         .nav-item { flex: 1; text-align: center; color: #555; font-size: 14px; font-weight: bold; cursor: pointer; padding: 10px; position: relative; transition: color 0.3s; }
         .nav-item.active { color: #7b83eb; }
         .nav-item::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 0; height: 3px; background: #7b83eb; transition: width 0.3s ease; }
@@ -112,7 +112,7 @@
         
         /* Notice Sec CSS */
         .routine-btn { width: 100%; background: #4caf50; color: white; padding: 10px; border: none; border-radius: 8px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
-        .msg-box { background: #f9f9f9; height: 250px; border-radius: 10px; padding: 10px; overflow-y: auto; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; border:1px solid #ddd;}
+        .msg-box { background: #f9f9f9; height: 250px; border-radius: 10px; padding: 10px; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; border:1px solid #ddd;}
         .msg-item { padding: 8px 12px; background: #eef2f7; border-radius: 5px; font-size: 13px; color:#333;}
         .msg-input { display: flex; gap: 5px; }
         .msg-input input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 5px; }
@@ -131,10 +131,10 @@
         .close-fs { position: absolute; top: 20px; right: 20px; color: white; font-size: 30px; cursor: pointer; }
 
         .list-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 100; justify-content: center; align-items: center; }
-        .list-modal-content { background: white; width: 90%; max-width: 400px; max-height: 80%; overflow-y: auto; padding: 20px; border-radius: 12px; }
+        .list-modal-content { background: white; width: 90%; max-width: 400px; max-height: 80%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 20px; border-radius: 12px; }
         
         /* Admin Panel Internal Styles */
-        .admin-dashboard { padding: 20px; background: white; height: 100vh; overflow-y: auto; }
+        .admin-dashboard { padding: 20px; background: white; min-height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         .admin-nav { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .admin-nav button { padding: 8px 12px; background: #2b3a67; color: white; border: none; border-radius: 5px; cursor: pointer; }
         .admin-panel-section { display: none; }
@@ -681,6 +681,7 @@
                     currentUser = foundUser;
                     localStorage.setItem('activeUser', JSON.stringify(currentUser));
                     localStorage.setItem('isLoggedIn', 'user');
+                    localStorage.setItem('currentTab', 'home');
                     openApp();
                 } else {
                     alert('আপনার একাউন্টটি এখনো এডমিন কতৃক গৃহিত (Accept) হয়নি।');
@@ -708,9 +709,8 @@
             document.getElementById('login-section').style.display = 'none';
             document.getElementById('admin-section').style.display = 'none';
             document.getElementById('app-section').style.display = 'block';
-            let savedTab = localStorage.getItem('currentTab') || 'home';
             loadUserData();
-            switchTab(savedTab);
+            switchTab('home');
             startClock();
             startGalleryAnim();
             try { document.getElementById('homeVideo').play(); }catch(e){}
@@ -720,6 +720,7 @@
             localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('activeUser');
             localStorage.removeItem('savedNumber');
+            localStorage.removeItem('currentTab');
             location.reload();
         }
 
@@ -745,7 +746,11 @@
             document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             
-            document.getElementById(`tab-${tabId}`).style.display = 'block';
+            let activeTab = document.getElementById(`tab-${tabId}`);
+            activeTab.style.display = 'block';
+            activeTab.scrollTop = 0;
+            window.scrollTo(0, 0);
+            
             document.getElementById(`nav-${tabId}`).classList.add('active');
             
             if(tabId === 'class') loadClasses();
@@ -1264,4 +1269,4 @@
         function delStaff(i) { let stf = JSON.parse(localStorage.getItem('eduStaff')) || []; stf.splice(i,1); setDBData('eduStaff', stf); renderAdminSettings(); }
     </script>
 </body>
-    </html>
+</html>
