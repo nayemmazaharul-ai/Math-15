@@ -123,7 +123,7 @@
         @keyframes pulse { 0% { box-shadow: 0 0 5px #1e3c72; } 50% { box-shadow: 0 0 15px #2a5298; } 100% { box-shadow: 0 0 5px #1e3c72; } }
         
         .links-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px; }
-        .link-item { background: #fff; padding: 12px 5px; text-align: center; border-radius: 8px; font-size: 13px; font-weight: bold; color: #333; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border:1px solid #eee; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;}
+        .link-item { background: #fff; padding: 12px 5px; text-align: center; border-radius: 8px; font-size: 13px; font-weight: bold; color: #333; text-decoration: none; box-shadow: 0 2px 5px rgba(0,0,0,0.1); border:1px solid #eee; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; cursor: pointer;}
         
         /* Modals & Fullscreen */
         .fullscreen-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center; }
@@ -229,14 +229,14 @@
                         <h2>LOGIN</h2>
                         <p>Welcome back! Login to begin.</p>
                     </div>
-                    <form id="loginForm" onsubmit="handleLogin(event)">
+                    <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
                         <div class="form-group">
                             <span class="icon">📞</span>
-                            <input type="text" id="loginNumber" placeholder="নাম্বার (১১ ডিজিট)" pattern="\d{11}" required>
+                            <input type="text" id="loginNumber" placeholder="আপনার নাম্বার দিন" pattern="\d{11}" autocomplete="off" required>
                         </div>
                         <div class="form-group">
                             <span class="icon">🔒</span>
-                            <input type="password" id="loginPassword" placeholder="Password" required>
+                            <input type="password" id="loginPassword" placeholder="Password" autocomplete="new-password" required>
                         </div>
                         <div class="form-options">
                             <label><input type="checkbox" id="rememberMe"> Remember me</label>
@@ -336,12 +336,12 @@
                     <p id="weatherTxt">ঋতু | বাতাস | আদ্রতা</p>
                 </div>
 
-                <!-- PDF and APK boxes added -->
+                <!-- PDF and APK boxes -->
                 <div class="links-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 15px;">
-                    <a href="Pdf.pdf" download class="link-item" style="background:#ff7675; color:white;">
+                    <div onclick="showModalList('pdfs')" class="link-item" style="background:#ff7675; color:white;">
                         <span style="font-size:24px;">📄</span>
                         PDF Download
-                    </a>
+                    </div>
                     <a href="Apk.apk" download class="link-item" style="background:#74b9ff; color:white;">
                         <span style="font-size:24px;">📱</span>
                         Apk.apk
@@ -411,7 +411,7 @@
                 <button onclick="showAdminTab('adminMembers')">Members</button>
                 <button onclick="showAdminTab('adminClasses')">Classes</button>
                 <button onclick="showAdminTab('adminNotices')">Notices/Chat</button>
-                <button onclick="showAdminTab('adminSettings')">Settings (Links/Images)</button>
+                <button onclick="showAdminTab('adminSettings')">Settings (Links/Images/PDF)</button>
             </div>
 
             <!-- Members Tab -->
@@ -464,6 +464,10 @@
                 <button onclick="updateAdminFb()" style="margin:5px; padding:8px; background:#0984e3; color:#fff; border:none; border-radius:5px;">Update Admin FB Link</button>
                 <button onclick="updateGameLink()" style="margin:5px; padding:8px; background:#e84393; color:#fff; border:none; border-radius:5px;">Update Game Link</button>
                 
+                <h4 style="margin-top:20px;">PDF Management (Setting Section)</h4>
+                <button onclick="addAdminPdf()" style="margin:5px; padding:8px; background:#ff7675; color:#fff; border:none; border-radius:5px; cursor:pointer;">+ নতুন PDF যোগ করুন</button>
+                <div id="adminPdfList" style="margin-top:10px;"></div>
+
                 <h4 style="margin-top:20px;">App Links</h4>
                 <div id="adminLinksList"></div>
                 
@@ -525,6 +529,7 @@
             if(!localStorage.getItem('eduChat')) localStorage.setItem('eduChat', JSON.stringify([]));
             if(!localStorage.getItem('eduImages')) localStorage.setItem('eduImages', JSON.stringify(['12.png']));
             if(!localStorage.getItem('eduStaff')) localStorage.setItem('eduStaff', JSON.stringify([]));
+            if(!localStorage.getItem('eduPdfs')) localStorage.setItem('eduPdfs', JSON.stringify([]));
             if(!localStorage.getItem('eduLinks')) localStorage.setItem('eduLinks', JSON.stringify([
                 {name:'Gemini', url:'https://gemini.google.com'}, {name:'ChatGPT', url:'https://chat.openai.com'},
                 {name:'YouTube', url:'https://youtube.com'}, {name:'Facebook', url:'https://facebook.com'}
@@ -548,6 +553,7 @@
             localStorage.setItem('eduNotices', JSON.stringify(toArray(data.eduNotices)));
             localStorage.setItem('eduChat', JSON.stringify(toArray(data.eduChat)));
             localStorage.setItem('eduStaff', JSON.stringify(toArray(data.eduStaff)));
+            localStorage.setItem('eduPdfs', JSON.stringify(toArray(data.eduPdfs)));
 
             if (data.eduImages) {
                 localStorage.setItem('eduImages', JSON.stringify(toArray(data.eduImages)));
@@ -598,14 +604,14 @@
             setTimeout(() => { popupSound.pause(); popupSound.currentTime = 0; }, 3000);
             popupTimer = setTimeout(() => { closePopup(); }, 20000);
 
-            const savedNumber = localStorage.getItem('savedNumber');
+            // লগইন নাম্বারের ঘরে অটো নাম্বার সেভ থাকা বন্ধ করা হয়েছে
+            localStorage.removeItem('savedNumber');
+            if(document.getElementById('loginNumber')) {
+                document.getElementById('loginNumber').value = '';
+            }
+
             const isLoggedIn = localStorage.getItem('isLoggedIn');
             const activeUserStr = localStorage.getItem('activeUser');
-            
-            if(savedNumber && document.getElementById('loginNumber')) {
-                document.getElementById('loginNumber').value = savedNumber;
-                document.getElementById('rememberMe').checked = true;
-            }
             
             if(isLoggedIn === 'admin') {
                 openAdminDirectly();
@@ -656,7 +662,6 @@
             event.preventDefault();
             const number = document.getElementById('loginNumber').value;
             const password = document.getElementById('loginPassword').value;
-            const remember = document.getElementById('rememberMe').checked;
             let sound2 = new Audio('sound2.mp3'); sound2.play().catch(e => console.log(e));
             
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
@@ -664,8 +669,7 @@
             
             if(foundUser) {
                 if(foundUser.status === 'accepted') {
-                    if(remember) localStorage.setItem('savedNumber', number);
-                    else localStorage.removeItem('savedNumber');
+                    localStorage.removeItem('savedNumber');
                     
                     if(foundUser.coins === 0 && foundUser.points === 0 && !foundUser.bonusGiven) {
                         foundUser.coins = 100;
@@ -715,6 +719,7 @@
         function logout() {
             localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('activeUser');
+            localStorage.removeItem('savedNumber');
             location.reload();
         }
 
@@ -830,11 +835,29 @@
                         </div>
                     </div>`;
                 });
+            } else if (type === 'pdfs') {
+                title.innerText = 'PDF ফাইলসমূহ';
+                let pdfs = JSON.parse(localStorage.getItem('eduPdfs')) || [];
+                if(pdfs.length === 0) {
+                    body.innerHTML = '<p style="text-align:center; color:#888; padding:15px;">এডমিন এখনো কোনো PDF যোগ করেননি।</p>';
+                } else {
+                    pdfs.forEach(p => {
+                        let targetUrl = p.url.trim();
+                        if (!/^https?:\/\//i.test(targetUrl) && !targetUrl.endsWith('.pdf')) {
+                            targetUrl = 'https://' + targetUrl;
+                        }
+                        body.innerHTML += `
+                        <div style="display:flex; justify-content:space-between; align-items:center; padding:12px; border-bottom:1px solid #eee; background:#f9f9f9; border-radius:8px; margin-bottom:8px;">
+                            <div style="font-weight:bold; color:#2b3a67; font-size:14px;">📄 ${p.title}</div>
+                            <a href="${targetUrl}" target="_blank" download style="background:#ff7675; color:white; padding:6px 14px; border-radius:6px; text-decoration:none; font-size:12px; font-weight:bold;">Open / Download</a>
+                        </div>`;
+                    });
+                }
             }
             modal.style.display = 'flex';
         }
 
-        // --- Modified Class Logic for Filtering & Direct YouTube Redirect ---
+        // --- Modified Class Logic: Chapter সিলেক্ট করা অব্দী কোনো ক্লাস দেখাবে না ---
         function loadClasses() {
             document.getElementById('filterYear').value = '';
             document.getElementById('filterSubj').innerHTML = '<option value="">Subject নির্বাচন করুন</option>';
@@ -862,13 +885,15 @@
             let container = document.getElementById('classListContainer');
             container.innerHTML = '';
             
-            let filtered = allCls;
-            if (fYear) filtered = filtered.filter(c => c.year === fYear);
-            if (fSubj) filtered = filtered.filter(c => c.subject === fSubj);
-            if (fChap) filtered = filtered.filter(c => c.chapter === fChap);
+            // Chapter সিলেক্ট না করা পর্যন্ত কোনো ক্লাস দেখাবে না
+            if (!fChap) {
+                return;
+            }
+            
+            let filtered = allCls.filter(c => c.year === fYear && c.subject === fSubj && c.chapter === fChap);
 
             if (filtered.length === 0) {
-                container.innerHTML = `<p style="text-align:center; padding:20px; color:#888;">কোনো ক্লাস পাওয়া যায়নি।</p>`;
+                container.innerHTML = `<p style="text-align:center; padding:20px; color:#fff; font-weight:bold;">কোনো ক্লাস পাওয়া যায়নি।</p>`;
                 return;
             }
             
@@ -969,16 +994,31 @@
             let grid = document.getElementById('appLinksGrid');
             grid.innerHTML = '';
             
-            const icons = {'Facebook': '📘', 'YouTube': '▶️', 'Gemini': '✨', 'ChatGPT': '🤖'};
+            const icons = {'Facebook': '📘', 'YouTube': '▶️', 'Gemini': '✨', 'ChatGPT': '🤖', 'PDF': '🔗'};
             
             links.forEach(l => {
                 let icon = icons[l.name] || '🔗';
-                grid.innerHTML += `<a href="${l.url}" target="_blank" class="link-item">
-                    <span style="font-size:24px;">${icon}</span>
-                    ${l.name}
-                </a>`;
+                if (l.name.toUpperCase() === 'PDF') {
+                    grid.innerHTML += `<div onclick="showModalList('pdfs')" class="link-item">
+                        <span style="font-size:24px;">${icon}</span>
+                        ${l.name}
+                    </div>`;
+                } else {
+                    grid.innerHTML += `<a href="${l.url}" target="_blank" class="link-item">
+                        <span style="font-size:24px;">${icon}</span>
+                        ${l.name}
+                    </a>`;
+                }
             });
             
+            // যদি eduLinks এ আগে থেকে PDF না থাকে তবে নিচের সাদা PDF বক্সটি দেখানোর ব্যবস্থা
+            if (!links.some(l => l.name.toUpperCase() === 'PDF')) {
+                grid.innerHTML += `<div onclick="showModalList('pdfs')" class="link-item">
+                    <span style="font-size:24px;">🔗</span>
+                    PDF
+                </div>`;
+            }
+
             if(currentUser && currentUser.name === 'Admin') { 
                 grid.innerHTML += `<a href="#" onclick="openAdminDirectly()" class="link-item" style="background:#ffdddd; color:red;"><span style="font-size:24px;">⚙️</span> Admin Panel</a>`;
             }
@@ -1152,11 +1192,40 @@
         function delChat(i) { let cht = JSON.parse(localStorage.getItem('eduChat')) || []; cht.splice(i,1); setDBData('eduChat', cht); renderAdminNotices(); }
 
         function renderAdminSettings() {
+            // Render PDF List in Admin Panel
+            let pdfs = JSON.parse(localStorage.getItem('eduPdfs')) || [];
+            let pHtml = `<table><tr><th>PDF Title</th><th>Link</th><th>Action</th></tr>`;
+            pdfs.forEach((p, i) => {
+                pHtml += `<tr><td>${p.title}</td><td><a href="${p.url}" target="_blank">View</a></td><td><button onclick="delAdminPdf(${i})" style="background:red; color:white; border:none; padding:5px; border-radius:3px;">Del</button></td></tr>`;
+            });
+            document.getElementById('adminPdfList').innerHTML = pHtml + "</table>";
+
+            // Render Staff List
             let stf = JSON.parse(localStorage.getItem('eduStaff')) || [];
             let h = `<table><tr><th>Type</th><th>Name</th><th>Phone</th><th>Action</th></tr>`;
             stf.forEach((s, i) => h += `<tr><td>${s.type}</td><td>${s.name}</td><td>${s.number}</td><td><button onclick="delStaff(${i})" style="background:red; color:white; border:none; padding:5px; border-radius:3px;">Del</button></td></tr>`);
             document.getElementById('adminStaffList').innerHTML = h + "</table>";
         }
+
+        function addAdminPdf() {
+            let title = prompt("PDF এর নাম দিন:");
+            let url = prompt("PDF এর ড্রাইভ বা ডাউনলোড লিংক দিন:");
+            if(title && url) {
+                let pdfs = JSON.parse(localStorage.getItem('eduPdfs')) || [];
+                pdfs.push({title: title, url: url});
+                setDBData('eduPdfs', pdfs);
+                renderAdminSettings();
+                alert('PDF সফলভাবে যোগ করা হয়েছে!');
+            }
+        }
+
+        function delAdminPdf(i) {
+            let pdfs = JSON.parse(localStorage.getItem('eduPdfs')) || [];
+            pdfs.splice(i, 1);
+            setDBData('eduPdfs', pdfs);
+            renderAdminSettings();
+        }
+
         function addGalleryImage() {
             let lnk = prompt("Image Link:");
             if(lnk) {
@@ -1195,4 +1264,4 @@
         function delStaff(i) { let stf = JSON.parse(localStorage.getItem('eduStaff')) || []; stf.splice(i,1); setDBData('eduStaff', stf); renderAdminSettings(); }
     </script>
 </body>
-</html>
+    </html>
