@@ -77,6 +77,7 @@
         .user-info img { width: 70px; height: 70px; border-radius: 50%; border: 3px solid #7b83eb; object-fit: cover; }
         .user-details h4 { margin: 0; color: #333; font-size: 16px; font-weight:bold; }
         .user-details p { margin: 0; font-size: 12px; color: #666; font-weight:bold;}
+        .user-level-badge { display: inline-block; margin-top: 3px; background: linear-gradient(45deg, #7b83eb, #5b6ebb); color: #fff; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.12); }
         .coin-box { background: gold; padding: 5px 10px; border-radius: 20px; font-weight: bold; color: #b8860b; font-size: 12px; border:1px solid #daa520;}
         
         .video-box { width: 100%; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 15px; position: relative;}
@@ -112,12 +113,175 @@
 
         /* Smooth In-App YouTube Player CSS */
         #ytPlayerContainer { display: none; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); position: sticky; top: 0; z-index: 50; }
-        .yt-player-header { display: flex; justify-content: space-between; align-items: center; background: #181818; color: #fff; padding: 8px 12px; font-size: 13px; font-weight: bold; gap: 6px; }
+        .yt-player-header { display: flex; justify-content: space-between; align-items: center; background: #181818; color: #fff; padding: 8px 12px; font-size: 13px; font-weight: bold; gap: 6px; transition: opacity 0.4s ease, transform 0.4s ease; }
         .yt-player-header span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; flex: 1; }
         .yt-zoom-btn { background: #7b83eb; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold; flex-shrink: 0; }
         .yt-close-btn { background: #ff4757; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold; flex-shrink: 0; }
         .yt-iframe-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; background: #000; }
         .yt-iframe-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        /* Fullscreen YouTube Style Fix & Auto-Hide Top Bar */
+        #ytPlayerContainer:fullscreen,
+        #ytPlayerContainer:-webkit-full-screen {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: 100vw !important;
+            max-height: 100vh !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            background: #000 !important;
+            display: block !important;
+            z-index: 99999 !important;
+        }
+        #ytPlayerContainer:fullscreen .yt-iframe-wrapper,
+        #ytPlayerContainer:-webkit-full-screen .yt-iframe-wrapper {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            padding-bottom: 0 !important;
+        }
+        #ytPlayerContainer:fullscreen .yt-iframe-wrapper iframe,
+        #ytPlayerContainer:-webkit-full-screen .yt-iframe-wrapper iframe {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+        }
+        #ytPlayerContainer:fullscreen .yt-player-header,
+        #ytPlayerContainer:-webkit-full-screen .yt-player-header {
+            position: absolute !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            z-index: 100001 !important;
+            background: rgba(0, 0, 0, 0.72) !important;
+        }
+        #ytPlayerContainer.header-hidden .yt-player-header {
+            opacity: 0 !important;
+            transform: translateY(-100%) !important;
+            pointer-events: none !important;
+        }
+        #ytTouchRevealLayer {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100000;
+            background: transparent;
+        }
+        #ytPlayerContainer.header-hidden:fullscreen #ytTouchRevealLayer,
+        #ytPlayerContainer.header-hidden:-webkit-full-screen #ytTouchRevealLayer {
+            display: block !important;
+        }
+
+        /* Congratulations Level-Up Popup & Falling Flowers */
+        #levelUpPopup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.55);
+            z-index: 100050;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .levelup-box {
+            position: relative;
+            z-index: 2;
+            background: linear-gradient(135deg, #fff6e5, #ffffff);
+            padding: 28px 24px;
+            border-radius: 18px;
+            width: 310px;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+            border: 3px solid #f1c40f;
+            animation: popInLevel 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popInLevel {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .levelup-box h2 { color: #d35400; font-size: 24px; margin-bottom: 8px; }
+        .levelup-box p { color: #2b3a67; font-size: 14px; font-weight: bold; line-height: 1.5; }
+        .flower-petal {
+            position: fixed;
+            top: -40px;
+            z-index: 1;
+            font-size: 24px;
+            pointer-events: none;
+            animation: flowerFall linear forwards;
+        }
+        @keyframes flowerFall {
+            0% { transform: translateY(-40px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(360deg); opacity: 0.2; }
+        }
+
+        /* Rank Reward Frame CSS (1st, 2nd, 3rd) */
+        .rank-avatar-wrap {
+            position: relative;
+            width: 62px;
+            height: 62px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .rank-avatar-wrap .rank-user-img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+        }
+        .rank-avatar-wrap.rank-1 .rank-user-img { border: 2px solid #c58e1c; }
+        .rank-avatar-wrap.rank-2 .rank-user-img { border: 2px solid #8f969c; }
+        .rank-avatar-wrap.rank-3 .rank-user-img { border: 2px solid #b56c42; }
+        .rank-frame-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 62px;
+            height: 62px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        /* Mod Toggle Switch CSS */
+        .mod-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            font-weight: bold;
+            color: #2b3a67;
+        }
+        .mod-toggle-btn {
+            padding: 6px 14px;
+            border: none;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            min-width: 62px;
+            transition: background 0.2s ease;
+        }
+        .mod-toggle-btn.on { background: #27ae60; color: #fff; }
+        .mod-toggle-btn.off { background: #e74c3c; color: #fff; }
         
         /* Notice Sec CSS */
         .routine-btn { width: 100%; background: #4caf50; color: white; padding: 10px; border: none; border-radius: 8px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
@@ -273,6 +437,7 @@
                         <div class="user-details">
                             <h4 id="appUserName">Name</h4>
                             <p>Points: <span id="appUserPoints">0</span> | Roll: <span id="appUserRoll">000</span></p>
+                            <div class="user-level-badge">Level: <span id="appUserLevel">0</span><span id="appUserCrown"></span></div>
                         </div>
                     </div>
                     <div class="coin-box">🪙 <span id="appUserCoins">100</span></div>
@@ -309,6 +474,7 @@
                         <button class="yt-zoom-btn" onclick="toggleYtZoomRotate()">⛶ জুম</button>
                         <button class="yt-close-btn" onclick="closeYtPlayer()">বন্ধ করুন ✖</button>
                     </div>
+                    <div id="ytTouchRevealLayer" onclick="showYtHeaderTemporarily()"></div>
                     <div class="yt-iframe-wrapper">
                         <iframe id="ytPlayerIframe" src="" title="Class Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
                     </div>
@@ -390,6 +556,16 @@
         </div>
     </div>
 
+    <!-- Congratulations Level-Up Popup -->
+    <div id="levelUpPopup">
+        <div id="flowerContainer"></div>
+        <div class="levelup-box">
+            <div style="font-size:44px; margin-bottom:6px;">🎉</div>
+            <h2>Congratulations!</h2>
+            <p id="levelUpText">আপনি নতুন লেভেল অর্জন করেছেন!</p>
+        </div>
+    </div>
+
     <!-- Fullscreen Image Overlay -->
     <div class="fullscreen-overlay" id="fsOverlay">
         <span class="close-fs" onclick="document.getElementById('fsOverlay').style.display='none'">&times;</span>
@@ -416,6 +592,15 @@
                 <button onclick="sendMsg()">Send</button>
             </div>
             <button onclick="document.getElementById('chatModal').style.display='none'" style="margin-top:15px; padding:10px; background:#ccc; border:none; border-radius:5px; font-weight:bold;">Close</button>
+        </div>
+    </div>
+
+    <!-- Admin Mod Permissions Modal -->
+    <div class="list-modal" id="modModal">
+        <div class="list-modal-content">
+            <h3 id="modModalTitle" style="margin-bottom:15px; border-bottom:1px solid #ddd; padding-bottom:5px; color:#2b3a67;">Mod নিয়ন্ত্রণ</h3>
+            <div id="modModalBody"></div>
+            <button onclick="document.getElementById('modModal').style.display='none'" style="margin-top:15px; width:100%; padding:10px; background:#2b3a67; color:white; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">Close</button>
         </div>
     </div>
 
@@ -542,6 +727,8 @@
         let homeGalleryInterval;
         let clockInterval;
         let appTimeInterval;
+        let ytHeaderHideTimer;
+        let levelUpTimer;
 
         // Safe Local Default Data Setup (Does NOT overwrite Firebase on page load)
         function initData() {
@@ -569,7 +756,12 @@
                 points: Number(u.points) || 0,
                 coins: Number(u.coins) || 0,
                 appTimeMinutes: Number(u.appTimeMinutes) || 0,
-                classesWatched: u.classesWatched || {}
+                classesWatched: u.classesWatched || {},
+                permissions: {
+                    showMembers: u.permissions && u.permissions.showMembers === false ? false : true,
+                    showRank: u.permissions && u.permissions.showRank === false ? false : true,
+                    showClassTime: u.permissions && u.permissions.showClassTime === false ? false : true
+                }
             }));
             localStorage.setItem('eduUsers', JSON.stringify(users));
             localStorage.setItem('eduClasses', JSON.stringify(toArray(data.eduClasses)));
@@ -671,7 +863,8 @@
                 password: document.getElementById('regPassword').value,
                 status: 'pending',
                 points: 0, coins: 0, appTimeMinutes: 0, profilePic: '12.png',
-                classesWatched: {} 
+                classesWatched: {},
+                permissions: { showMembers: true, showRank: true, showClassTime: true }
             };
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
             users.push(newUser);
@@ -702,6 +895,7 @@
                     
                     if(!foundUser.classesWatched) foundUser.classesWatched = {};
                     if(!foundUser.appTimeMinutes) foundUser.appTimeMinutes = 0;
+                    if(!foundUser.permissions) foundUser.permissions = { showMembers: true, showRank: true, showClassTime: true };
                     currentUser = foundUser;
                     localStorage.setItem('activeUser', JSON.stringify(currentUser));
                     localStorage.setItem('isLoggedIn', 'user');
@@ -763,6 +957,76 @@
             location.reload();
         }
 
+        // --- Level Calculation & Congratulations Flower Popup ---
+        function getUserLevel(points) {
+            return Math.floor((Number(points) || 0) / 200);
+        }
+
+        function getRankFrameSvg(rnk) {
+            if (rnk > 3) return '';
+            const colors = {
+                1: { main: '#c58e1c', light: '#f4c542' },
+                2: { main: '#8f969c', light: '#c3c8cd' },
+                3: { main: '#b56c42', light: '#d98f64' }
+            };
+            const c = colors[rnk];
+            return `
+            <svg class="rank-frame-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="34" fill="none" stroke="${c.light}" stroke-width="2" />
+                <circle cx="50" cy="50" r="38" fill="none" stroke="${c.main}" stroke-width="1" stroke-dasharray="3,2" />
+                <!-- Crown on top -->
+                <path d="M38 14 L42 6 L50 11 L58 6 L62 14 Z" fill="${c.light}" stroke="${c.main}" stroke-width="1.2"/>
+                <circle cx="42" cy="5" r="1.8" fill="${c.main}"/>
+                <circle cx="50" cy="3.5" r="2" fill="${c.main}"/>
+                <circle cx="58" cy="5" r="1.8" fill="${c.main}"/>
+                <!-- Left Laurel -->
+                <path d="M23 73 C10 60 10 33 26 20" fill="none" stroke="${c.main}" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="17" cy="61" rx="4.5" ry="2.2" transform="rotate(-40 17 61)" fill="${c.light}"/>
+                <ellipse cx="13" cy="50" rx="4.5" ry="2.2" transform="rotate(-10 13 50)" fill="${c.light}"/>
+                <ellipse cx="14" cy="39" rx="4.5" ry="2.2" transform="rotate(20 14 39)" fill="${c.light}"/>
+                <ellipse cx="19" cy="29" rx="4.5" ry="2.2" transform="rotate(45 19 29)" fill="${c.light}"/>
+                <!-- Right Laurel -->
+                <path d="M77 73 C90 60 90 33 74 20" fill="none" stroke="${c.main}" stroke-width="2" stroke-linecap="round"/>
+                <ellipse cx="83" cy="61" rx="4.5" ry="2.2" transform="rotate(40 83 61)" fill="${c.light}"/>
+                <ellipse cx="87" cy="50" rx="4.5" ry="2.2" transform="rotate(10 87 50)" fill="${c.light}"/>
+                <ellipse cx="86" cy="39" rx="4.5" ry="2.2" transform="rotate(-20 86 39)" fill="${c.light}"/>
+                <ellipse cx="81" cy="29" rx="4.5" ry="2.2" transform="rotate(-45 81 29)" fill="${c.light}"/>
+                <!-- Bottom Stars -->
+                <text x="50" y="96" text-anchor="middle" font-size="11" fill="${c.main}">★ ★ ★</text>
+            </svg>`;
+        }
+
+        function showLevelUpPopup(newLevel, gotBonus) {
+            const popup = document.getElementById('levelUpPopup');
+            const textEl = document.getElementById('levelUpText');
+            const flowerContainer = document.getElementById('flowerContainer');
+            if (!popup || !textEl || !flowerContainer) return;
+
+            textEl.innerHTML = gotBonus
+                ? `আপনি Level ${newLevel} পূর্ণ করেছেন!<br>🎁 বোনাস হিসেবে ২০০ কয়েন পেয়েছেন!`
+                : `আপনি Level ${newLevel} পূর্ণ করেছেন!`;
+
+            flowerContainer.innerHTML = '';
+            const flowers = ['🌸', '🌺', '🌼', '🌻', '🌷', '🌹', '✨'];
+            for (let i = 0; i < 35; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'flower-petal';
+                petal.innerText = flowers[Math.floor(Math.random() * flowers.length)];
+                petal.style.left = (Math.random() * 100) + 'vw';
+                petal.style.fontSize = (18 + Math.random() * 16) + 'px';
+                petal.style.animationDuration = (2.2 + Math.random() * 2.5) + 's';
+                petal.style.animationDelay = (Math.random() * 1.2) + 's';
+                flowerContainer.appendChild(petal);
+            }
+
+            popup.style.display = 'flex';
+            clearTimeout(levelUpTimer);
+            levelUpTimer = setTimeout(() => {
+                popup.style.display = 'none';
+                flowerContainer.innerHTML = '';
+            }, 5000);
+        }
+
         function loadUserData() {
             if(!currentUser) return;
             document.getElementById('appUserName').innerText = currentUser.name;
@@ -770,6 +1034,14 @@
             document.getElementById('appUserPoints').innerText = currentUser.points;
             document.getElementById('appUserCoins').innerText = currentUser.coins;
             document.getElementById('appUserPic').src = currentUser.profilePic;
+
+            const userLevel = getUserLevel(currentUser.points);
+            const users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted');
+            const maxLevel = users.reduce((max, u) => Math.max(max, getUserLevel(u.points)), 0);
+            const levelEl = document.getElementById('appUserLevel');
+            const crownEl = document.getElementById('appUserCrown');
+            if (levelEl) levelEl.innerText = userLevel;
+            if (crownEl) crownEl.innerText = (userLevel > 0 && userLevel === maxLevel) ? ' 👑' : '';
             
             document.getElementById('setName').innerText = currentUser.name;
             document.getElementById('setRoll').innerText = currentUser.roll;
@@ -845,6 +1117,27 @@
             let title = document.getElementById('listModalTitle');
             let body = document.getElementById('listModalBody');
             body.innerHTML = '';
+
+            // Check admin Mod permissions for current user
+            const perms = (currentUser && currentUser.permissions) ? currentUser.permissions : { showMembers: true, showRank: true, showClassTime: true };
+            if (type === 'rank' && perms.showRank === false) {
+                title.innerText = 'Rank List';
+                body.innerHTML = '<p style="text-align:center; color:#e74c3c; font-weight:bold; padding:20px;">এডমিন এই তথ্যটি আপনার জন্য লুকিয়ে রেখেছেন।</p>';
+                modal.style.display = 'flex';
+                return;
+            }
+            if (type === 'members' && perms.showMembers === false) {
+                title.innerText = 'Member List';
+                body.innerHTML = '<p style="text-align:center; color:#e74c3c; font-weight:bold; padding:20px;">এডমিন এই তথ্যটি আপনার জন্য লুকিয়ে রেখেছেন।</p>';
+                modal.style.display = 'flex';
+                return;
+            }
+            if (type === 'classtime' && perms.showClassTime === false) {
+                title.innerText = 'Class Time Merit List';
+                body.innerHTML = '<p style="text-align:center; color:#e74c3c; font-weight:bold; padding:20px;">এডমিন এই তথ্যটি আপনার জন্য লুকিয়ে রেখেছেন।</p>';
+                modal.style.display = 'flex';
+                return;
+            }
             
             if(type === 'rank' || type === 'members') {
                 title.innerText = type === 'rank' ? 'Rank List' : 'Member List';
@@ -854,12 +1147,27 @@
                 let sortedForRank = [...users].sort((a,b)=>b.points-a.points);
                 users.forEach((u) => {
                     let rnk = sortedForRank.findIndex(x => x.number === u.number) + 1;
+                    let level = getUserLevel(u.points);
+                    let avatarHtml = '';
+                    if (type === 'rank' && rnk >= 1 && rnk <= 3) {
+                        avatarHtml = `
+                        <div class="rank-avatar-wrap rank-${rnk}">
+                            <img src="${u.profilePic}" class="rank-user-img">
+                            ${getRankFrameSvg(rnk)}
+                        </div>`;
+                    } else {
+                        avatarHtml = `<img src="${u.profilePic}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">`;
+                    }
+                    let detailsHtml = type === 'members'
+                        ? `<span style="font-size:11px; color:#555;">Rank: ${rnk} | Level: ${level} | Points: ${u.points} | Coins: ${u.coins}</span>`
+                        : `<span style="font-size:11px; color:#555;">Rank: ${rnk} | Points: ${u.points} | Coins: ${u.coins}</span>`;
+
                     body.innerHTML += `
                     <div style="display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #eee;">
-                        <img src="${u.profilePic}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                        ${avatarHtml}
                         <div style="flex:1;">
                             <b>${u.name}</b> (Roll: ${u.roll})<br>
-                            <span style="font-size:11px; color:#555;">Rank: ${rnk} | Points: ${u.points} | Coins: ${u.coins}</span>
+                            ${detailsHtml}
                         </div>
                         ${u.facebook ? `<a href="${u.facebook}" target="_blank">FB</a>` : ''}
                     </div>`;
@@ -933,6 +1241,19 @@
             return '';
         }
 
+        // --- Auto-Hide Top Bar After 5s & Reveal on Touch ---
+        function showYtHeaderTemporarily() {
+            const container = document.getElementById('ytPlayerContainer');
+            if (!container) return;
+            container.classList.remove('header-hidden');
+            clearTimeout(ytHeaderHideTimer);
+            if (document.fullscreenElement === container || document.webkitFullscreenElement === container) {
+                ytHeaderHideTimer = setTimeout(() => {
+                    container.classList.add('header-hidden');
+                }, 5000);
+            }
+        }
+
         // --- Auto Rotate on Video Zoom / Fullscreen ---
         function toggleYtZoomRotate() {
             const container = document.getElementById('ytPlayerContainer');
@@ -945,9 +1266,13 @@
                             if (screen.orientation && screen.orientation.lock) {
                                 screen.orientation.lock('landscape').catch(() => {});
                             }
+                            showYtHeaderTemporarily();
                         }).catch(() => {});
-                    } else if (screen.orientation && screen.orientation.lock) {
-                        screen.orientation.lock('landscape').catch(() => {});
+                    } else {
+                        if (screen.orientation && screen.orientation.lock) {
+                            screen.orientation.lock('landscape').catch(() => {});
+                        }
+                        showYtHeaderTemporarily();
                     }
                 }
             } else {
@@ -960,11 +1285,15 @@
         }
 
         document.addEventListener('fullscreenchange', () => {
-            if (document.fullscreenElement) {
+            const container = document.getElementById('ytPlayerContainer');
+            if (document.fullscreenElement === container || document.webkitFullscreenElement === container) {
                 if (screen.orientation && screen.orientation.lock) {
                     screen.orientation.lock('landscape').catch(() => {});
                 }
+                showYtHeaderTemporarily();
             } else {
+                clearTimeout(ytHeaderHideTimer);
+                if (container) container.classList.remove('header-hidden');
                 if (screen.orientation && screen.orientation.unlock) {
                     try { screen.orientation.unlock(); } catch(e) {}
                 }
@@ -972,6 +1301,9 @@
         });
 
         function closeYtPlayer() {
+            clearTimeout(ytHeaderHideTimer);
+            const container = document.getElementById('ytPlayerContainer');
+            if (container) container.classList.remove('header-hidden');
             if (document.fullscreenElement || document.webkitFullscreenElement) {
                 const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
                 if (exit) exit.call(document);
@@ -979,7 +1311,6 @@
             if (screen.orientation && screen.orientation.unlock) {
                 try { screen.orientation.unlock(); } catch(e) {}
             }
-            const container = document.getElementById('ytPlayerContainer');
             const iframe = document.getElementById('ytPlayerIframe');
             iframe.src = '';
             container.style.display = 'none';
@@ -1044,8 +1375,18 @@
                 alert("আপনার পর্যাপ্ত কয়েন নেই! ভিডিও প্লে করতে ২০ কয়েন প্রয়োজন।");
                 return;
             }
+            const oldLevel = getUserLevel(currentUser.points);
             currentUser.coins -= 20;
             currentUser.points += 20;
+            const newLevel = getUserLevel(currentUser.points);
+            if (newLevel > oldLevel) {
+                let gotBonus = false;
+                if (newLevel % 5 === 0) {
+                    currentUser.coins += 200;
+                    gotBonus = true;
+                }
+                showLevelUpPopup(newLevel, gotBonus);
+            }
             if(!currentUser.classesWatched) currentUser.classesWatched = {};
             currentUser.classesWatched[id] = (currentUser.classesWatched[id] || 0) + 45; 
             updateUserStorage();
@@ -1245,12 +1586,54 @@
                     <td><b>${u.status}</b></td>
                     <td>
                         ${u.status === 'pending' ? `<button onclick="changeStatus(${i}, 'accepted')" style="background:green;color:white;border:none;padding:5px;border-radius:3px;margin-bottom:3px;">Accept</button><br>` : ''}
+                        <button onclick="openModModal(${i})" style="background:#7b83eb;color:white;border:none;padding:5px;border-radius:3px;margin-bottom:3px;cursor:pointer;">Mod</button><br>
                         <button onclick="changeStatus(${i}, 'delete')" style="background:red;color:white;border:none;padding:5px;border-radius:3px;">Del</button>
                     </td>
                 </tr>`;
             });
             html += `</table>`;
             document.getElementById('adminUserListFull').innerHTML = html;
+        }
+
+        function openModModal(i) {
+            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+            let u = users[i];
+            if (!u) return;
+            if (!u.permissions) {
+                u.permissions = { showMembers: true, showRank: true, showClassTime: true };
+            }
+            const showMembers = u.permissions.showMembers !== false;
+            const showRank = u.permissions.showRank !== false;
+            const showClassTime = u.permissions.showClassTime !== false;
+
+            document.getElementById('modModalTitle').innerText = `Mod: ${u.name}`;
+            document.getElementById('modModalBody').innerHTML = `
+                <div class="mod-row">
+                    <span>সদস্য তালিকা দেখান</span>
+                    <button class="mod-toggle-btn ${showMembers ? 'on' : 'off'}" onclick="toggleUserMod(${i}, 'showMembers')">${showMembers ? 'ON' : 'OFF'}</button>
+                </div>
+                <div class="mod-row">
+                    <span>রেংক লিস্ট দেখান</span>
+                    <button class="mod-toggle-btn ${showRank ? 'on' : 'off'}" onclick="toggleUserMod(${i}, 'showRank')">${showRank ? 'ON' : 'OFF'}</button>
+                </div>
+                <div class="mod-row">
+                    <span>ক্লাস টাইম দেখান</span>
+                    <button class="mod-toggle-btn ${showClassTime ? 'on' : 'off'}" onclick="toggleUserMod(${i}, 'showClassTime')">${showClassTime ? 'ON' : 'OFF'}</button>
+                </div>
+            `;
+            document.getElementById('modModal').style.display = 'flex';
+        }
+
+        function toggleUserMod(i, key) {
+            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+            if (!users[i]) return;
+            if (!users[i].permissions) {
+                users[i].permissions = { showMembers: true, showRank: true, showClassTime: true };
+            }
+            const currentVal = users[i].permissions[key] !== false;
+            users[i].permissions[key] = !currentVal;
+            setDBData('eduUsers', users);
+            openModModal(i);
         }
 
         function changeStatus(i, act) {
