@@ -109,6 +109,14 @@
         .class-list { background: rgba(255,255,255,0.8); border-radius: 10px; padding: 10px; margin-bottom: 15px; }
         .class-item { padding: 12px; background: #fff; margin-top: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items:center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left:4px solid #4caf50;}
         .class-item:hover { background: #eef2f7; }
+
+        /* Smooth In-App YouTube Player CSS */
+        #ytPlayerContainer { display: none; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); position: sticky; top: 0; z-index: 50; }
+        .yt-player-header { display: flex; justify-content: space-between; align-items: center; background: #181818; color: #fff; padding: 8px 12px; font-size: 13px; font-weight: bold; }
+        .yt-player-header span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+        .yt-close-btn { background: #ff4757; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold; flex-shrink: 0; }
+        .yt-iframe-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; background: #000; }
+        .yt-iframe-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
         
         /* Notice Sec CSS */
         .routine-btn { width: 100%; background: #4caf50; color: white; padding: 10px; border: none; border-radius: 8px; font-weight: bold; margin-bottom: 10px; cursor: pointer; }
@@ -289,9 +297,20 @@
                 <div class="btn-game" onclick="openGame()">🎮 Game for You</div>
             </div>
 
-            <!-- CLASS TAB (Video Player Removed & Scrollable) -->
+            <!-- CLASS TAB (With Smooth In-App YouTube Player) -->
             <div id="tab-class" class="tab-content" data-bg="others" style="display:none;">
                 <h3 id="classTabTitle" style="background:#fff; padding:10px; border-radius:8px; margin-bottom:15px; color:#2b3a67; text-align:center;">সকল ক্লাস</h3>
+
+                <!-- Smooth In-App YouTube Video Player -->
+                <div id="ytPlayerContainer">
+                    <div class="yt-player-header">
+                        <span id="ytPlayerTitle">▶ ক্লাস ভিডিও চলছে...</span>
+                        <button class="yt-close-btn" onclick="closeYtPlayer()">বন্ধ করুন ✖</button>
+                    </div>
+                    <div class="yt-iframe-wrapper">
+                        <iframe id="ytPlayerIframe" src="" title="Class Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen" allowfullscreen></iframe>
+                    </div>
+                </div>
                 
                 <!-- Dynamic Filters -->
                 <select id="filterYear" onchange="updateClassFilters('year')" style="width:100%; padding:10px; margin-bottom:10px; border-radius:5px; border:1px solid #ccc; outline:none;">
@@ -710,7 +729,9 @@
             document.getElementById('admin-section').style.display = 'none';
             document.getElementById('app-section').style.display = 'block';
             loadUserData();
-            switchTab('home');
+            // রিফ্রেশ করলে ব্যবহারকারী যে ট্যাবে ছিলেন সেই ট্যাবেই থাকবেন
+            const savedTab = localStorage.getItem('currentTab') || 'home';
+            switchTab(savedTab);
             startClock();
             startGalleryAnim();
             try { document.getElementById('homeVideo').play(); }catch(e){}
@@ -747,6 +768,11 @@
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
             
             let activeTab = document.getElementById(`tab-${tabId}`);
+            if (!activeTab) {
+                tabId = 'home';
+                activeTab = document.getElementById('tab-home');
+                localStorage.setItem('currentTab', 'home');
+            }
             activeTab.style.display = 'block';
             activeTab.scrollTop = 0;
             window.scrollTo(0, 0);
@@ -862,6 +888,24 @@
             modal.style.display = 'flex';
         }
 
+        // --- Helper: Extract YouTube Embed URL from any YouTube link ---
+        function getYouTubeEmbedUrl(url) {
+            if (!url) return '';
+            const regExp = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const match = url.match(regExp);
+            if (match && match[1]) {
+                return `https://www.youtube.com/embed/${match[1]}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+            }
+            return '';
+        }
+
+        function closeYtPlayer() {
+            const container = document.getElementById('ytPlayerContainer');
+            const iframe = document.getElementById('ytPlayerIframe');
+            iframe.src = '';
+            container.style.display = 'none';
+        }
+
         // --- Modified Class Logic: Chapter সিলেক্ট করা অব্দী কোনো ক্লাস দেখাবে না ---
         function loadClasses() {
             document.getElementById('filterYear').value = '';
@@ -904,8 +948,9 @@
             
             filtered.forEach(c => {
                 let breadcrumb = `${c.year || ''} ${c.subject ? ' > '+c.subject : ''} ${c.chapter ? ' > '+c.chapter : ''}`;
+                let safeTitle = (c.title || '').replace(/'/g, "\\'");
                 container.innerHTML += `
-                <div class="class-item" onclick="playClass('${c.id}', '${c.ytLink}')">
+                <div class="class-item" onclick="playClass('${c.id}', '${c.ytLink}', '${safeTitle}')">
                     <div>
                         <b style="color:#2b3a67; font-size:16px;">${c.title}</b><br>
                         <span style="font-size:12px; color:#666;">${breadcrumb}</span>
@@ -915,7 +960,7 @@
             });
         }
 
-        function playClass(id, ytLink) {
+        function playClass(id, ytLink, classTitle) {
             if(currentUser.coins < 20) {
                 alert("আপনার পর্যাপ্ত কয়েন নেই! ভিডিও প্লে করতে ২০ কয়েন প্রয়োজন।");
                 return;
@@ -931,7 +976,20 @@
             if (!/^https?:\/\//i.test(targetUrl)) {
                 targetUrl = 'https://' + targetUrl;
             }
-            window.open(targetUrl, '_blank');
+            
+            let embedUrl = getYouTubeEmbedUrl(targetUrl);
+            if (embedUrl) {
+                const container = document.getElementById('ytPlayerContainer');
+                const iframe = document.getElementById('ytPlayerIframe');
+                const titleEl = document.getElementById('ytPlayerTitle');
+                titleEl.innerText = '▶ ' + (classTitle || 'ক্লাস ভিডিও');
+                iframe.src = embedUrl;
+                container.style.display = 'block';
+                document.getElementById('tab-class').scrollTo({ top: 0, behavior: 'smooth' });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                window.open(targetUrl, '_blank');
+            }
         }
         
         function updateUserStorage() {
@@ -1075,13 +1133,20 @@
             document.getElementById('login-section').style.display = 'none';
             document.getElementById('app-section').style.display = 'none';
             document.getElementById('admin-section').style.display = 'block';
-            showAdminTab('adminMembers');
+            const savedAdminTab = localStorage.getItem('currentAdminTab') || 'adminMembers';
+            showAdminTab(savedAdminTab);
         }
 
-        function logoutAdmin() { localStorage.removeItem('isLoggedIn'); location.reload(); }
+        function logoutAdmin() { localStorage.removeItem('isLoggedIn'); localStorage.removeItem('currentAdminTab'); location.reload(); }
 
         function showAdminTab(tabId) {
+            localStorage.setItem('currentAdminTab', tabId);
             document.querySelectorAll('.admin-panel-section').forEach(el => el.style.display = 'none');
+            const target = document.getElementById(tabId);
+            if (!target) {
+                tabId = 'adminMembers';
+                localStorage.setItem('currentAdminTab', tabId);
+            }
             document.getElementById(tabId).style.display = 'block';
             if(tabId === 'adminMembers') renderAdminMembers();
             if(tabId === 'adminClasses') renderAdminClasses();
