@@ -112,8 +112,9 @@
 
         /* Smooth In-App YouTube Player CSS */
         #ytPlayerContainer { display: none; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); position: sticky; top: 0; z-index: 50; }
-        .yt-player-header { display: flex; justify-content: space-between; align-items: center; background: #181818; color: #fff; padding: 8px 12px; font-size: 13px; font-weight: bold; }
-        .yt-player-header span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 10px; }
+        .yt-player-header { display: flex; justify-content: space-between; align-items: center; background: #181818; color: #fff; padding: 8px 12px; font-size: 13px; font-weight: bold; gap: 6px; }
+        .yt-player-header span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 6px; flex: 1; }
+        .yt-zoom-btn { background: #7b83eb; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold; flex-shrink: 0; }
         .yt-close-btn { background: #ff4757; color: #fff; border: none; padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 11px; font-weight: bold; flex-shrink: 0; }
         .yt-iframe-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; height: 0; background: #000; }
         .yt-iframe-wrapper iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
@@ -305,6 +306,7 @@
                 <div id="ytPlayerContainer">
                     <div class="yt-player-header">
                         <span id="ytPlayerTitle">▶ ক্লাস ভিডিও চলছে...</span>
+                        <button class="yt-zoom-btn" onclick="toggleYtZoomRotate()">⛶ জুম</button>
                         <button class="yt-close-btn" onclick="closeYtPlayer()">বন্ধ করুন ✖</button>
                     </div>
                     <div class="yt-iframe-wrapper">
@@ -539,6 +541,7 @@
         let currentUser = null;
         let homeGalleryInterval;
         let clockInterval;
+        let appTimeInterval;
 
         // Safe Local Default Data Setup (Does NOT overwrite Firebase on page load)
         function initData() {
@@ -565,6 +568,7 @@
                 ...u,
                 points: Number(u.points) || 0,
                 coins: Number(u.coins) || 0,
+                appTimeMinutes: Number(u.appTimeMinutes) || 0,
                 classesWatched: u.classesWatched || {}
             }));
             localStorage.setItem('eduUsers', JSON.stringify(users));
@@ -666,7 +670,7 @@
                 facebook: document.getElementById('regFacebook').value,
                 password: document.getElementById('regPassword').value,
                 status: 'pending',
-                points: 0, coins: 0, profilePic: '12.png',
+                points: 0, coins: 0, appTimeMinutes: 0, profilePic: '12.png',
                 classesWatched: {} 
             };
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
@@ -697,6 +701,7 @@
                     }
                     
                     if(!foundUser.classesWatched) foundUser.classesWatched = {};
+                    if(!foundUser.appTimeMinutes) foundUser.appTimeMinutes = 0;
                     currentUser = foundUser;
                     localStorage.setItem('activeUser', JSON.stringify(currentUser));
                     localStorage.setItem('isLoggedIn', 'user');
@@ -713,6 +718,17 @@
         function openForgotModal() { let sound3 = new Audio('sound3.mp3'); sound3.play().catch(e => console.log(e)); document.getElementById('forgotModal').style.display = 'flex'; }
         function closeForgotModal() { document.getElementById('forgotModal').style.display = 'none'; document.getElementById('forgotNumber').value = ''; document.getElementById('forgotRoll').value = ''; document.getElementById('forgotResult').innerText = ''; }
         function checkPassword() { const num = document.getElementById('forgotNumber').value; const roll = document.getElementById('forgotRoll').value; let users = JSON.parse(localStorage.getItem('eduUsers')) || []; let user = users.find(u => u.number === num && u.roll === roll); if(user) { document.getElementById('forgotResult').innerText = 'আপনার পাসওয়ার্ড হলো: ' + user.password; } else { document.getElementById('forgotResult').innerText = 'সঠিক নাম্বার ও রোল পাওয়া যায়নি!'; } }
+
+        // --- App Time Tracker (Tracks how long user stays in app) ---
+        function startAppTimeTracker() {
+            clearInterval(appTimeInterval);
+            appTimeInterval = setInterval(() => {
+                if (currentUser && document.visibilityState === 'visible') {
+                    currentUser.appTimeMinutes = (Number(currentUser.appTimeMinutes) || 0) + 1;
+                    updateUserStorage();
+                }
+            }, 60000);
+        }
 
         function openApp() {
             // Fullscreen API Trigger
@@ -734,10 +750,12 @@
             switchTab(savedTab);
             startClock();
             startGalleryAnim();
+            startAppTimeTracker();
             try { document.getElementById('homeVideo').play(); }catch(e){}
         }
 
         function logout() {
+            clearInterval(appTimeInterval);
             localStorage.removeItem('isLoggedIn');
             localStorage.removeItem('activeUser');
             localStorage.removeItem('savedNumber');
@@ -847,11 +865,27 @@
                     </div>`;
                 });
             } else if (type === 'classtime') {
-                title.innerText = 'My Class Time';
-                let watched = (currentUser && currentUser.classesWatched) ? currentUser.classesWatched : {};
-                if(Object.keys(watched).length === 0) body.innerHTML = '<p>No classes watched yet.</p>';
-                for(let cid in watched) {
-                    body.innerHTML += `<div style="padding:10px; border-bottom:1px solid #ddd; font-weight:bold;">Class ID: ${cid} <span style="float:right; color:#7b83eb;">${watched[cid]} mins</span></div>`;
+                title.innerText = 'Class Time Merit List';
+                let users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted');
+                users.sort((a, b) => (Number(b.appTimeMinutes) || 0) - (Number(a.appTimeMinutes) || 0));
+                if(users.length === 0) {
+                    body.innerHTML = '<p>কোনো তথ্য পাওয়া যায়নি।</p>';
+                } else {
+                    users.forEach((u, index) => {
+                        let totalMins = Number(u.appTimeMinutes) || 0;
+                        let hrs = Math.floor(totalMins / 60);
+                        let mins = totalMins % 60;
+                        let timeText = hrs > 0 ? `${hrs} ঘণ্টা ${mins} মিনিট` : `${mins} মিনিট`;
+                        body.innerHTML += `
+                        <div style="display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #eee;">
+                            <div style="width:26px; height:26px; background:#7b83eb; color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; flex-shrink:0;">${index + 1}</div>
+                            <img src="${u.profilePic}" style="width:40px; height:40px; border-radius:50%; object-fit:cover;">
+                            <div style="flex:1;">
+                                <b>${u.name}</b> (Roll: ${u.roll})<br>
+                                <span style="font-size:11px; color:#7b83eb; font-weight:bold;">অ্যাপে সময়: ${timeText}</span>
+                            </div>
+                        </div>`;
+                    });
                 }
             } else if (type === 'teachers' || type === 'office') {
                 title.innerText = type === 'teachers' ? 'Teacher List' : 'Office Staff';
@@ -899,7 +933,52 @@
             return '';
         }
 
+        // --- Auto Rotate on Video Zoom / Fullscreen ---
+        function toggleYtZoomRotate() {
+            const container = document.getElementById('ytPlayerContainer');
+            if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                const req = container.requestFullscreen || container.webkitRequestFullscreen || container.msRequestFullscreen;
+                if (req) {
+                    const res = req.call(container);
+                    if (res && typeof res.then === 'function') {
+                        res.then(() => {
+                            if (screen.orientation && screen.orientation.lock) {
+                                screen.orientation.lock('landscape').catch(() => {});
+                            }
+                        }).catch(() => {});
+                    } else if (screen.orientation && screen.orientation.lock) {
+                        screen.orientation.lock('landscape').catch(() => {});
+                    }
+                }
+            } else {
+                const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                if (exit) exit.call(document);
+                if (screen.orientation && screen.orientation.unlock) {
+                    try { screen.orientation.unlock(); } catch(e) {}
+                }
+            }
+        }
+
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement) {
+                if (screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(() => {});
+                }
+            } else {
+                if (screen.orientation && screen.orientation.unlock) {
+                    try { screen.orientation.unlock(); } catch(e) {}
+                }
+            }
+        });
+
         function closeYtPlayer() {
+            if (document.fullscreenElement || document.webkitFullscreenElement) {
+                const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+                if (exit) exit.call(document);
+            }
+            if (screen.orientation && screen.orientation.unlock) {
+                try { screen.orientation.unlock(); } catch(e) {}
+            }
             const container = document.getElementById('ytPlayerContainer');
             const iframe = document.getElementById('ytPlayerIframe');
             iframe.src = '';
