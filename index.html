@@ -62,8 +62,8 @@
         .app-container { width: 100%; max-width: 450px; min-height: 100vh; background: #fff; margin: 0 auto; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); }
         
         .tab-content { flex: 1; width: 100%; min-height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 15px; padding-bottom: 95px; background-size: cover; background-position: center; background-attachment: fixed; transition: opacity 0.3s ease; }
-        .tab-content[data-bg="home"] { background-image: url('3.gif'); }
-        .tab-content[data-bg="others"] { background-image: url('12.png'); }
+        .tab-content[data-bg="home"] { background-image: url('https://i.postimg.cc/Kjn161q6/3.jpg'); }
+        .tab-content[data-bg="others"] { background-image: url('https://i.postimg.cc/prDmwmcP/12.png'); }
         
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 450px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ddd; z-index: 99; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); }
         .nav-item { flex: 1; text-align: center; color: #555; font-size: 14px; font-weight: bold; cursor: pointer; padding: 10px; position: relative; transition: color 0.3s; }
@@ -324,7 +324,7 @@
         <!-- পপআপ সেকশন -->
         <div id="popupOverlay">
             <div class="popup-box">
-                <img src="3.gif" alt="MATH-15">
+                <img src="https://i.postimg.cc/Kjn161q6/3.jpg" alt="MATH-15">
                 <b>বিশেষ বার্তা</b>
                 <p>আপনি নতুন সদস্য হয়ে থাকলে নতুন একটি একাউন্ট তৈরি করে সাবমিট করুন এবং এডমিন কতৃক গৃহিত হলে লগইন করে উপভোগ করুন ধন্যবাদ</p>
                 <button onclick="closePopup()">ঠিক আছে</button>
@@ -390,7 +390,7 @@
         <div class="container">
             <div class="left-side">
                 <div class="brand-logo">☁ MATH-15</div>
-                <img src="10.gif" alt="MATH-15">
+                <img src="https://i.postimg.cc/j2Xs6PkC/10.gif" alt="MATH-15">
             </div>
             <div class="right-side">
                 <div class="nav-links">
@@ -444,11 +444,11 @@
                 </div>
                 
                 <div class="video-box">
-                    <video id="homeVideo" src="Video.mp4" controls autoplay loop muted playsinline webkit-playsinline></video>
+                    <video id="homeVideo" src="https://youtu.be/HV5JaIW7frM?si=wToaeMD_ok8AWeXh" controls autoplay loop muted playsinline webkit-playsinline></video>
                 </div>
                 
                 <div class="gallery-box" id="homeGalleryBox">
-                    <img id="homeGalleryImg" class="blackout" src="56.png" alt="Gallery">
+                    <img id="homeGalleryImg" class="blackout" src="https://i.postimg.cc/sDHzVVkn/56.gif" alt="Gallery">
                     <button onclick="showAllPictures()" style="position:absolute; bottom:5px; right:5px; background:#fff; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">View All</button>
                 </div>
 
@@ -510,7 +510,7 @@
             <!-- SETTING TAB -->
             <div id="tab-setting" class="tab-content" data-bg="others" style="display:none;">
                 <div class="user-header" style="justify-content: flex-start; gap: 15px;">
-                    <img id="setPic" src="12.png" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">
+                    <img id="setPic" src="https://i.postimg.cc/prDmwmcP/12.png" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">
                     <div>
                         <h3 id="setName">Name</h3>
                         <p>Roll: <span id="setRoll"></span></p>
@@ -531,7 +531,7 @@
                     </div>
                     <a href="Apk.apk" download class="link-item" style="background:#74b9ff; color:white;">
                         <span style="font-size:24px;">📱</span>
-                        Apk.apk
+                        APP 
                     </a>
                 </div>
 
@@ -631,16 +631,26 @@
                 <div style="background:#fff; padding:20px; border-radius:12px; box-shadow:0 5px 15px rgba(0,0,0,0.1); max-width:400px; margin-bottom:20px;">
                     <h3 style="margin-bottom:15px; display:flex; align-items:center; gap:10px;"><b style="background:#333; color:#fff; padding:2px 8px; border-radius:5px;">📘</b> নতুন ক্লাস যোগ করুন</h3>
                     
-                    <select id="newAdminYear" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none; font-size:14px; color:#333; font-weight:bold;">
+                    <select id="newAdminYear" onchange="onAdminSelectionChange('year')" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none; font-size:14px; color:#333; font-weight:bold;">
                         <option value="1st">1st Year</option>
                         <option value="2nd">2nd Year</option>
                         <option value="3rd">3rd Year</option>
                         <option value="4th">4th Year</option>
                     </select>
                     
-                    <input type="text" id="newAdminSubj" placeholder="Subject (যেমন: Fundamental, Math)" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none;">
+                    <div style="display:flex; gap:8px; margin-bottom:15px; align-items:center;">
+                        <select id="newAdminSubj" onchange="onAdminSelectionChange('subject')" style="flex:1; padding:12px; border-radius:8px; border:1px solid #dcdfe6; outline:none; font-size:14px; color:#333; font-weight:bold;">
+                            <option value="">Subject নির্বাচন করুন</option>
+                        </select>
+                        <button type="button" onclick="addAdminSubject()" title="নতুন Subject যোগ করুন" style="width:42px; height:42px; background:#7b83eb; color:white; border:none; border-radius:8px; font-size:20px; font-weight:bold; cursor:pointer; flex-shrink:0;">+</button>
+                    </div>
                     
-                    <input type="text" id="newAdminChapter" placeholder="Chapter (যেমন: Logic, Set function)" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none;">
+                    <div style="display:flex; gap:8px; margin-bottom:15px; align-items:center;">
+                        <select id="newAdminChapter" onchange="onAdminSelectionChange('chapter')" style="flex:1; padding:12px; border-radius:8px; border:1px solid #dcdfe6; outline:none; font-size:14px; color:#333; font-weight:bold;">
+                            <option value="">Chapter নির্বাচন করুন</option>
+                        </select>
+                        <button type="button" onclick="addAdminChapter()" title="নতুন Chapter যোগ করুন" style="width:42px; height:42px; background:#7b83eb; color:white; border:none; border-radius:8px; font-size:20px; font-weight:bold; cursor:pointer; flex-shrink:0;">+</button>
+                    </div>
                     
                     <input type="text" id="newAdminTitle" placeholder="ক্লাসের নাম (Title)" style="width:100%; padding:12px; margin-bottom:15px; border-radius:8px; border:1px solid #dcdfe6; outline:none;">
                     
@@ -734,6 +744,8 @@
         function initData() {
             if(!localStorage.getItem('eduUsers')) localStorage.setItem('eduUsers', JSON.stringify([]));
             if(!localStorage.getItem('eduClasses')) localStorage.setItem('eduClasses', JSON.stringify([]));
+            if(!localStorage.getItem('eduSubjects')) localStorage.setItem('eduSubjects', JSON.stringify([]));
+            if(!localStorage.getItem('eduChapters')) localStorage.setItem('eduChapters', JSON.stringify([]));
             if(!localStorage.getItem('eduNotices')) localStorage.setItem('eduNotices', JSON.stringify([]));
             if(!localStorage.getItem('eduChat')) localStorage.setItem('eduChat', JSON.stringify([]));
             if(!localStorage.getItem('eduImages')) localStorage.setItem('eduImages', JSON.stringify(['12.png']));
@@ -765,6 +777,8 @@
             }));
             localStorage.setItem('eduUsers', JSON.stringify(users));
             localStorage.setItem('eduClasses', JSON.stringify(toArray(data.eduClasses)));
+            localStorage.setItem('eduSubjects', JSON.stringify(toArray(data.eduSubjects)));
+            localStorage.setItem('eduChapters', JSON.stringify(toArray(data.eduChapters)));
             localStorage.setItem('eduNotices', JSON.stringify(toArray(data.eduNotices)));
             localStorage.setItem('eduChat', JSON.stringify(toArray(data.eduChat)));
             localStorage.setItem('eduStaff', JSON.stringify(toArray(data.eduStaff)));
@@ -803,7 +817,10 @@
             }
             if (document.getElementById('admin-section').style.display === 'block') {
                 if(document.getElementById('adminMembers').style.display === 'block') renderAdminMembers();
-                if(document.getElementById('adminClasses').style.display === 'block') renderAdminClasses();
+                if(document.getElementById('adminClasses').style.display === 'block') {
+                    populateAdminClassDropdowns();
+                    renderAdminClasses();
+                }
                 if(document.getElementById('adminNotices').style.display === 'block') renderAdminNotices();
                 if(document.getElementById('adminSettings').style.display === 'block') renderAdminSettings();
             }
@@ -853,7 +870,7 @@
         
         function handleSignup(event) {
             event.preventDefault();
-            let sound1 = new Audio('sound1.mp3'); sound1.play().catch(e => console.log(e));
+            let sound1 = new Audio('https://youtu.be/pZZ8DKanAXs?si=_BUGjShWcOUSG0NX'); sound1.play().catch(e => console.log(e));
             const newUser = {
                 name: document.getElementById('regName').value,
                 number: document.getElementById('regNumber').value,
@@ -862,7 +879,7 @@
                 facebook: document.getElementById('regFacebook').value,
                 password: document.getElementById('regPassword').value,
                 status: 'pending',
-                points: 0, coins: 0, appTimeMinutes: 0, profilePic: '12.png',
+                points: 0, coins: 0, appTimeMinutes: 0, profilePic: 'https://i.postimg.cc/prDmwmcP/12.png',
                 classesWatched: {},
                 permissions: { showMembers: true, showRank: true, showClassTime: true }
             };
@@ -878,7 +895,7 @@
             event.preventDefault();
             const number = document.getElementById('loginNumber').value;
             const password = document.getElementById('loginPassword').value;
-            let sound2 = new Audio('sound2.mp3'); sound2.play().catch(e => console.log(e));
+            let sound2 = new Audio('https://youtu.be/pZZ8DKanAXs?si=_BUGjShWcOUSG0NX'); sound2.play().catch(e => console.log(e));
             
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
             let foundUser = users.find(u => u.number === number && u.password === password);
@@ -1036,7 +1053,7 @@
             document.getElementById('appUserPic').src = currentUser.profilePic;
 
             const userLevel = getUserLevel(currentUser.points);
-            const users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted');
+            const users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted' && u.year === currentUser.year);
             const maxLevel = users.reduce((max, u) => Math.max(max, getUserLevel(u.points)), 0);
             const levelEl = document.getElementById('appUserLevel');
             const crownEl = document.getElementById('appUserCrown');
@@ -1120,6 +1137,7 @@
 
             // Check admin Mod permissions for current user
             const perms = (currentUser && currentUser.permissions) ? currentUser.permissions : { showMembers: true, showRank: true, showClassTime: true };
+            const userYear = currentUser ? currentUser.year : '';
             if (type === 'rank' && perms.showRank === false) {
                 title.innerText = 'Rank List';
                 body.innerHTML = '<p style="text-align:center; color:#e74c3c; font-weight:bold; padding:20px;">এডমিন এই তথ্যটি আপনার জন্য লুকিয়ে রেখেছেন।</p>';
@@ -1140,8 +1158,8 @@
             }
             
             if(type === 'rank' || type === 'members') {
-                title.innerText = type === 'rank' ? 'Rank List' : 'Member List';
-                let users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted');
+                title.innerText = type === 'rank' ? `Rank List (${userYear} Year)` : `Member List (${userYear} Year)`;
+                let users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted' && u.year === userYear);
                 if(type === 'rank') users = users.filter(u => u.points > 0).sort((a,b) => b.points - a.points);
                 
                 let sortedForRank = [...users].sort((a,b)=>b.points-a.points);
@@ -1173,8 +1191,8 @@
                     </div>`;
                 });
             } else if (type === 'classtime') {
-                title.innerText = 'Class Time Merit List';
-                let users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted');
+                title.innerText = `Class Time Merit List (${userYear} Year)`;
+                let users = (JSON.parse(localStorage.getItem('eduUsers')) || []).filter(u => u.status === 'accepted' && u.year === userYear);
                 users.sort((a, b) => (Number(b.appTimeMinutes) || 0) - (Number(a.appTimeMinutes) || 0));
                 if(users.length === 0) {
                     body.innerHTML = '<p>কোনো তথ্য পাওয়া যায়নি।</p>';
@@ -1569,7 +1587,10 @@
             }
             document.getElementById(tabId).style.display = 'block';
             if(tabId === 'adminMembers') renderAdminMembers();
-            if(tabId === 'adminClasses') renderAdminClasses();
+            if(tabId === 'adminClasses') {
+                populateAdminClassDropdowns();
+                renderAdminClasses();
+            }
             if(tabId === 'adminNotices') renderAdminNotices();
             if(tabId === 'adminSettings') renderAdminSettings();
         }
@@ -1582,7 +1603,7 @@
                     <td><img src="${u.profilePic}" style="width:30px;height:30px;cursor:pointer;" onclick="updateProfilePic(${i})"><br><small>Click to edit</small></td>
                     <td>${u.name}<br>Roll: ${u.roll}<br>Yr: ${u.year}</td>
                     <td>${u.password}<br>${u.number}</td>
-                    <td>Pt: ${u.points}<br>Cn: ${u.coins} <button onclick="addCoin(${i})" style="font-size:10px; background:#4caf50; color:white; border:none; padding:3px; border-radius:3px;">+Coin</button></td>
+                    <td>Pt: ${u.points} <button onclick="addPoint(${i})" style="font-size:10px; background:#2980b9; color:white; border:none; padding:3px; border-radius:3px;">+Point</button><br>Cn: ${u.coins} <button onclick="addCoin(${i})" style="font-size:10px; background:#4caf50; color:white; border:none; padding:3px; border-radius:3px;">+Coin</button></td>
                     <td><b>${u.status}</b></td>
                     <td>
                         ${u.status === 'pending' ? `<button onclick="changeStatus(${i}, 'accepted')" style="background:green;color:white;border:none;padding:5px;border-radius:3px;margin-bottom:3px;">Accept</button><br>` : ''}
@@ -1644,6 +1665,16 @@
             renderAdminMembers();
         }
 
+        function addPoint(i) {
+            let amt = parseInt(prompt("কত পয়েন্ট যোগ করবেন?"));
+            if(amt) {
+                let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+                users[i].points = (Number(users[i].points) || 0) + amt;
+                setDBData('eduUsers', users);
+                renderAdminMembers();
+            }
+        }
+
         function addCoin(i) {
             let amt = parseInt(prompt("কত কয়েন যোগ করবেন?"));
             if(amt) {
@@ -1663,6 +1694,107 @@
             }
         }
 
+        // --- Admin Class Year / Subject / Chapter Persistent Dropdown Logic ---
+        function populateAdminClassDropdowns() {
+            const yearEl = document.getElementById('newAdminYear');
+            const subjEl = document.getElementById('newAdminSubj');
+            const chapEl = document.getElementById('newAdminChapter');
+            if (!yearEl || !subjEl || !chapEl) return;
+
+            const savedYear = localStorage.getItem('adminSelectedYear');
+            if (savedYear) yearEl.value = savedYear;
+            const currentYear = yearEl.value;
+
+            const cls = JSON.parse(localStorage.getItem('eduClasses')) || [];
+            const savedSubjs = JSON.parse(localStorage.getItem('eduSubjects')) || [];
+            const savedChaps = JSON.parse(localStorage.getItem('eduChapters')) || [];
+
+            const subjSet = new Set();
+            cls.filter(c => c.year === currentYear).forEach(c => { if (c.subject) subjSet.add(c.subject); });
+            savedSubjs.filter(s => s.year === currentYear).forEach(s => { if (s.name) subjSet.add(s.name); });
+            const subjects = [...subjSet];
+
+            subjEl.innerHTML = '<option value="">Subject নির্বাচন করুন</option>' + subjects.map(s => `<option value="${s}">${s}</option>`).join('');
+            const savedSubjVal = localStorage.getItem('adminSelectedSubject');
+            if (savedSubjVal && subjects.includes(savedSubjVal)) {
+                subjEl.value = savedSubjVal;
+            } else {
+                subjEl.value = '';
+            }
+            const currentSubj = subjEl.value;
+
+            const chapSet = new Set();
+            cls.filter(c => c.year === currentYear && (!currentSubj || c.subject === currentSubj)).forEach(c => { if (c.chapter) chapSet.add(c.chapter); });
+            savedChaps.filter(ch => ch.year === currentYear && (!currentSubj || ch.subject === currentSubj)).forEach(ch => { if (ch.name) chapSet.add(ch.name); });
+            const chapters = [...chapSet];
+
+            chapEl.innerHTML = '<option value="">Chapter নির্বাচন করুন</option>' + chapters.map(ch => `<option value="${ch}">${ch}</option>`).join('');
+            const savedChapVal = localStorage.getItem('adminSelectedChapter');
+            if (savedChapVal && chapters.includes(savedChapVal)) {
+                chapEl.value = savedChapVal;
+            } else {
+                chapEl.value = '';
+            }
+        }
+
+        function onAdminSelectionChange(changed) {
+            const yearEl = document.getElementById('newAdminYear');
+            const subjEl = document.getElementById('newAdminSubj');
+            const chapEl = document.getElementById('newAdminChapter');
+
+            if (changed === 'year') {
+                localStorage.setItem('adminSelectedYear', yearEl.value);
+                localStorage.setItem('adminSelectedSubject', '');
+                localStorage.setItem('adminSelectedChapter', '');
+                populateAdminClassDropdowns();
+            } else if (changed === 'subject') {
+                localStorage.setItem('adminSelectedSubject', subjEl.value);
+                localStorage.setItem('adminSelectedChapter', '');
+                populateAdminClassDropdowns();
+            } else if (changed === 'chapter') {
+                localStorage.setItem('adminSelectedChapter', chapEl.value);
+            }
+        }
+
+        function addAdminSubject() {
+            const year = document.getElementById('newAdminYear').value;
+            const newSubj = prompt("নতুন Subject এর নাম লিখুন:");
+            if (!newSubj || !newSubj.trim()) return;
+            const trimmed = newSubj.trim();
+
+            let savedSubjs = JSON.parse(localStorage.getItem('eduSubjects')) || [];
+            if (!savedSubjs.some(s => s.year === year && s.name === trimmed)) {
+                savedSubjs.push({ year: year, name: trimmed });
+                setDBData('eduSubjects', savedSubjs);
+            }
+            localStorage.setItem('adminSelectedYear', year);
+            localStorage.setItem('adminSelectedSubject', trimmed);
+            localStorage.setItem('adminSelectedChapter', '');
+            populateAdminClassDropdowns();
+        }
+
+        function addAdminChapter() {
+            const year = document.getElementById('newAdminYear').value;
+            const subject = document.getElementById('newAdminSubj').value;
+            if (!subject) {
+                alert("দয়া করে আগে একটি Subject নির্বাচন করুন।");
+                return;
+            }
+            const newChap = prompt("নতুন Chapter এর নাম লিখুন:");
+            if (!newChap || !newChap.trim()) return;
+            const trimmed = newChap.trim();
+
+            let savedChaps = JSON.parse(localStorage.getItem('eduChapters')) || [];
+            if (!savedChaps.some(ch => ch.year === year && ch.subject === subject && ch.name === trimmed)) {
+                savedChaps.push({ year: year, subject: subject, name: trimmed });
+                setDBData('eduChapters', savedChaps);
+            }
+            localStorage.setItem('adminSelectedYear', year);
+            localStorage.setItem('adminSelectedSubject', subject);
+            localStorage.setItem('adminSelectedChapter', trimmed);
+            populateAdminClassDropdowns();
+        }
+
         function saveNewAdminClass() {
             let year = document.getElementById('newAdminYear').value;
             let subject = document.getElementById('newAdminSubj').value;
@@ -1676,11 +1808,13 @@
             cls.push({id: Date.now().toString(), year: year, subject: subject, chapter: chapter, title: title, ytLink: link});
             setDBData('eduClasses', cls);
             
+            localStorage.setItem('adminSelectedYear', year);
+            localStorage.setItem('adminSelectedSubject', subject);
+            localStorage.setItem('adminSelectedChapter', chapter);
+
             alert('ক্লাস সফলভাবে যোগ করা হয়েছে!');
             document.getElementById('newAdminTitle').value = '';
             document.getElementById('newAdminLink').value = '';
-            document.getElementById('newAdminSubj').value = '';
-            document.getElementById('newAdminChapter').value = '';
             renderAdminClasses();
         }
 
