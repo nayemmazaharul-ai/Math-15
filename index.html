@@ -763,18 +763,27 @@
         db.ref().on('value', (snapshot) => {
             const data = snapshot.val() || {};
 
-            const users = toArray(data.eduUsers).map(u => ({
-                ...u,
-                points: Number(u.points) || 0,
-                coins: Number(u.coins) || 0,
-                appTimeMinutes: Number(u.appTimeMinutes) || 0,
-                classesWatched: u.classesWatched || {},
-                permissions: {
-                    showMembers: u.permissions && u.permissions.showMembers === false ? false : true,
-                    showRank: u.permissions && u.permissions.showRank === false ? false : true,
-                    showClassTime: u.permissions && u.permissions.showClassTime === false ? false : true
-                }
-            }));
+            const users = [];
+            if (data.eduUsers && typeof data.eduUsers === 'object') {
+                Object.keys(data.eduUsers).forEach(key => {
+                    const u = data.eduUsers[key];
+                    if (u && typeof u === 'object' && u.number && u.name) {
+                        users.push({
+                            ...u,
+                            _fbKey: key,
+                            points: Number(u.points) || 0,
+                            coins: Number(u.coins) || 0,
+                            appTimeMinutes: Number(u.appTimeMinutes) || 0,
+                            classesWatched: u.classesWatched || {},
+                            permissions: {
+                                showMembers: u.permissions && u.permissions.showMembers === false ? false : true,
+                                showRank: u.permissions && u.permissions.showRank === false ? false : true,
+                                showClassTime: u.permissions && u.permissions.showClassTime === false ? false : true
+                            }
+                        });
+                    }
+                });
+            }
             localStorage.setItem('eduUsers', JSON.stringify(users));
             localStorage.setItem('eduClasses', JSON.stringify(toArray(data.eduClasses)));
             localStorage.setItem('eduSubjects', JSON.stringify(toArray(data.eduSubjects)));
@@ -908,7 +917,7 @@
                     if(foundUser.coins === 0 && foundUser.points === 0 && !foundUser.bonusGiven) {
                         foundUser.coins = 100;
                         foundUser.bonusGiven = true;
-                        db.ref('eduUsers/' + foundUser.number).update({
+                        db.ref('eduUsers/' + (foundUser._fbKey || foundUser.number)).update({
                             coins: foundUser.coins,
                             bonusGiven: true
                         }).catch(error => console.error("Firebase Login Bonus Error:", error));
@@ -1450,7 +1459,10 @@
                 users.push(currentUser);
             }
             localStorage.setItem('eduUsers', JSON.stringify(users));
-            db.ref('eduUsers/' + currentUser.number).update(currentUser).catch(error => {
+            const fbKey = currentUser._fbKey || currentUser.number;
+            const userToSave = { ...currentUser };
+            delete userToSave._fbKey;
+            db.ref('eduUsers/' + fbKey).update(userToSave).catch(error => {
                 console.error("Firebase Update Error for user:", error);
             });
         }
@@ -1670,22 +1682,22 @@
             const currentVal = users[i].permissions[key] !== false;
             users[i].permissions[key] = !currentVal;
             localStorage.setItem('eduUsers', JSON.stringify(users));
-            db.ref('eduUsers/' + users[i].number + '/permissions').set(users[i].permissions);
+            db.ref('eduUsers/' + (users[i]._fbKey || users[i].number) + '/permissions').set(users[i].permissions);
             openModModal(i);
         }
 
         function changeStatus(i, act) {
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
             if (!users[i]) return;
-            const num = users[i].number;
+            const fbKey = users[i]._fbKey || users[i].number;
             if(act==='accepted') {
                 users[i].status = 'accepted';
                 localStorage.setItem('eduUsers', JSON.stringify(users));
-                db.ref('eduUsers/' + num).update({ status: 'accepted' });
+                db.ref('eduUsers/' + fbKey).update({ status: 'accepted' });
             } else {
                 users.splice(i, 1);
                 localStorage.setItem('eduUsers', JSON.stringify(users));
-                db.ref('eduUsers/' + num).remove();
+                db.ref('eduUsers/' + fbKey).remove();
             }
             renderAdminMembers();
         }
@@ -1697,7 +1709,7 @@
                 if (!users[i]) return;
                 users[i].points = (Number(users[i].points) || 0) + amt;
                 localStorage.setItem('eduUsers', JSON.stringify(users));
-                db.ref('eduUsers/' + users[i].number).update({ points: users[i].points });
+                db.ref('eduUsers/' + (users[i]._fbKey || users[i].number)).update({ points: users[i].points });
                 renderAdminMembers();
             }
         }
@@ -1709,7 +1721,7 @@
                 if (!users[i]) return;
                 users[i].coins += amt;
                 localStorage.setItem('eduUsers', JSON.stringify(users));
-                db.ref('eduUsers/' + users[i].number).update({ coins: users[i].coins });
+                db.ref('eduUsers/' + (users[i]._fbKey || users[i].number)).update({ coins: users[i].coins });
                 renderAdminMembers();
             }
         }
@@ -1720,7 +1732,7 @@
                 if (!users[i]) return;
                 users[i].profilePic = link;
                 localStorage.setItem('eduUsers', JSON.stringify(users));
-                db.ref('eduUsers/' + users[i].number).update({ profilePic: link });
+                db.ref('eduUsers/' + (users[i]._fbKey || users[i].number)).update({ profilePic: link });
                 renderAdminMembers();
             }
         }
