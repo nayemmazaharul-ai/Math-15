@@ -513,7 +513,7 @@
                     <img id="setPic" src="https://i.postimg.cc/prDmwmcP/12.png" style="width:60px; height:60px; border-radius:50%; object-fit:cover;">
                     <div>
                         <h3 id="setName">Name</h3>
-                        <p>Roll: <span id="setRoll"></span></p>
+                        <p>Roll: <span id="setRoll"></span> | Rank: <span id="setRank">-</span> | Level: <span id="setLevel">0</span></p>
                     </div>
                 </div>
                 
@@ -883,9 +883,10 @@
                 classesWatched: {},
                 permissions: { showMembers: true, showRank: true, showClassTime: true }
             };
-            let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
-            users.push(newUser);
-            setDBData('eduUsers', users);
+            // Save directly by user number so existing members are never overwritten
+            db.ref('eduUsers/' + newUser.number).set(newUser).catch(error => {
+                console.error("Firebase Signup Error:", error);
+            });
             alert('সফলভাবে একাউন্ট তৈরি হয়েছে! এডমিন অ্যাপ্রুভ করার পর আপনি লগইন করতে পারবেন।');
             toggleSignupModal(false);
             event.target.reset();
@@ -907,7 +908,10 @@
                     if(foundUser.coins === 0 && foundUser.points === 0 && !foundUser.bonusGiven) {
                         foundUser.coins = 100;
                         foundUser.bonusGiven = true;
-                        setDBData('eduUsers', users);
+                        db.ref('eduUsers/' + foundUser.number).update({
+                            coins: foundUser.coins,
+                            bonusGiven: true
+                        }).catch(error => console.error("Firebase Login Bonus Error:", error));
                     }
                     
                     if(!foundUser.classesWatched) foundUser.classesWatched = {};
@@ -1060,8 +1064,14 @@
             if (levelEl) levelEl.innerText = userLevel;
             if (crownEl) crownEl.innerText = (userLevel > 0 && userLevel === maxLevel) ? ' 👑' : '';
             
+            const sortedForRank = [...users].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
+            const userRankIdx = sortedForRank.findIndex(u => u.number === currentUser.number);
+            const userRank = userRankIdx > -1 ? userRankIdx + 1 : '-';
+
             document.getElementById('setName').innerText = currentUser.name;
             document.getElementById('setRoll').innerText = currentUser.roll;
+            document.getElementById('setRank').innerText = userRank;
+            document.getElementById('setLevel').innerText = userLevel;
             document.getElementById('setPic').src = currentUser.profilePic;
             
             let meta = JSON.parse(localStorage.getItem('adminMeta')) || {fb:'https://facebook.com'};
@@ -1431,12 +1441,18 @@
         }
         
         function updateUserStorage() {
+            if (!currentUser || !currentUser.number) return;
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
             let idx = users.findIndex(u => u.number === currentUser.number);
             if(idx > -1) { 
-                users[idx] = currentUser; 
-                setDBData('eduUsers', users);
+                users[idx] = currentUser;
+            } else {
+                users.push(currentUser);
             }
+            localStorage.setItem('eduUsers', JSON.stringify(users));
+            db.ref('eduUsers/' + currentUser.number).update(currentUser).catch(error => {
+                console.error("Firebase Update Error for user:", error);
+            });
         }
 
         function showRoutine() {
@@ -1653,15 +1669,24 @@
             }
             const currentVal = users[i].permissions[key] !== false;
             users[i].permissions[key] = !currentVal;
-            setDBData('eduUsers', users);
+            localStorage.setItem('eduUsers', JSON.stringify(users));
+            db.ref('eduUsers/' + users[i].number + '/permissions').set(users[i].permissions);
             openModModal(i);
         }
 
         function changeStatus(i, act) {
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
-            if(act==='accepted') users[i].status = 'accepted';
-            else users.splice(i, 1);
-            setDBData('eduUsers', users);
+            if (!users[i]) return;
+            const num = users[i].number;
+            if(act==='accepted') {
+                users[i].status = 'accepted';
+                localStorage.setItem('eduUsers', JSON.stringify(users));
+                db.ref('eduUsers/' + num).update({ status: 'accepted' });
+            } else {
+                users.splice(i, 1);
+                localStorage.setItem('eduUsers', JSON.stringify(users));
+                db.ref('eduUsers/' + num).remove();
+            }
             renderAdminMembers();
         }
 
@@ -1669,8 +1694,10 @@
             let amt = parseInt(prompt("কত পয়েন্ট যোগ করবেন?"));
             if(amt) {
                 let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+                if (!users[i]) return;
                 users[i].points = (Number(users[i].points) || 0) + amt;
-                setDBData('eduUsers', users);
+                localStorage.setItem('eduUsers', JSON.stringify(users));
+                db.ref('eduUsers/' + users[i].number).update({ points: users[i].points });
                 renderAdminMembers();
             }
         }
@@ -1679,8 +1706,10 @@
             let amt = parseInt(prompt("কত কয়েন যোগ করবেন?"));
             if(amt) {
                 let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+                if (!users[i]) return;
                 users[i].coins += amt;
-                setDBData('eduUsers', users);
+                localStorage.setItem('eduUsers', JSON.stringify(users));
+                db.ref('eduUsers/' + users[i].number).update({ coins: users[i].coins });
                 renderAdminMembers();
             }
         }
@@ -1688,8 +1717,10 @@
             let link = prompt("নতুন প্রোফাইল পিকচার লিংক দিন:");
             if(link) {
                 let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
+                if (!users[i]) return;
                 users[i].profilePic = link;
-                setDBData('eduUsers', users);
+                localStorage.setItem('eduUsers', JSON.stringify(users));
+                db.ref('eduUsers/' + users[i].number).update({ profilePic: link });
                 renderAdminMembers();
             }
         }
