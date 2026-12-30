@@ -62,8 +62,8 @@
         .app-container { width: 100%; max-width: 450px; min-height: 100vh; background: #fff; margin: 0 auto; display: flex; flex-direction: column; position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2); }
         
         .tab-content { flex: 1; width: 100%; min-height: 100vh; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 15px; padding-bottom: 95px; background-size: cover; background-position: center; background-attachment: fixed; transition: opacity 0.3s ease; }
-        .tab-content[data-bg="home"] { background-image: url('3.jpg'); }
-        .tab-content[data-bg="others"] { background-image: url('12.png'); }
+        .tab-content[data-bg="home"] { background-image: url('https://i.postimg.cc/Kjn161q6/3.jpg'); }
+        .tab-content[data-bg="others"] { background-image: url('https://i.postimg.cc/prDmwmcP/12.png'); }
         
         .bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 450px; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #ddd; z-index: 99; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); }
         .nav-item { flex: 1; text-align: center; color: #555; font-size: 14px; font-weight: bold; cursor: pointer; padding: 10px; position: relative; transition: color 0.3s; }
@@ -108,8 +108,31 @@
         /* Class Sec CSS */
         #classListContainer { padding-bottom: 30px; }
         .class-list { background: rgba(255,255,255,0.8); border-radius: 10px; padding: 10px; margin-bottom: 15px; }
-        .class-item { padding: 12px; background: #fff; margin-top: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items:center; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left:4px solid #4caf50;}
+        .class-item { padding: 12px; background: #fff; margin-top: 10px; border-radius: 10px; cursor: pointer; font-size: 14px; display: flex; justify-content: space-between; align-items:center; gap:8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); border-left:4px solid #4caf50;}
         .class-item:hover { background: #eef2f7; }
+        .class-item-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+        .btn-play-class { background:#ff4757; color:white; padding:8px 13px; border-radius:20px; font-weight:bold; font-size:12px; border:none; cursor:pointer; }
+        .btn-dl-class { background:#27ae60; color:white; padding:8px 11px; border-radius:20px; font-weight:bold; font-size:12px; border:none; cursor:pointer; }
+
+        /* Quality Download Option CSS */
+        .dl-quality-btn {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            margin-bottom: 8px;
+            border: 1px solid #dcdfe6;
+            border-radius: 8px;
+            background: #f8f9fc;
+            color: #2b3a67;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .dl-quality-btn:hover { background: #e8ecf7; border-color: #7b83eb; }
+        .dl-quality-badge { background: #27ae60; color: #fff; padding: 3px 8px; border-radius: 12px; font-size: 11px; }
 
         /* Smooth In-App YouTube Player CSS */
         #ytPlayerContainer { display: none; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 15px; box-shadow: 0 6px 18px rgba(0,0,0,0.35); position: sticky; top: 0; z-index: 50; }
@@ -324,7 +347,7 @@
         <!-- পপআপ সেকশন -->
         <div id="popupOverlay">
             <div class="popup-box">
-                <img src="3.jpg" alt="MATH-15">
+                <img src="https://i.postimg.cc/Kjn161q6/3.jpg" alt="MATH-15">
                 <b>বিশেষ বার্তা</b>
                 <p>আপনি নতুন সদস্য হয়ে থাকলে নতুন একটি একাউন্ট তৈরি করে সাবমিট করুন এবং এডমিন কতৃক গৃহিত হলে লগইন করে উপভোগ করুন ধন্যবাদ</p>
                 <button onclick="closePopup()">ঠিক আছে</button>
@@ -390,7 +413,7 @@
         <div class="container">
             <div class="left-side">
                 <div class="brand-logo">☁ MATH-15</div>
-                <img src="10.gif" alt="MATH-15">
+                <img src="https://i.postimg.cc/j2Xs6PkC/10.gif" alt="MATH-15">
             </div>
             <div class="right-side">
                 <div class="nav-links">
@@ -444,11 +467,11 @@
                 </div>
                 
                 <div class="video-box">
-                    <video id="homeVideo" src="Video.mp4" controls autoplay loop muted playsinline webkit-playsinline></video>
+                    <video id="homeVideo" src="https://youtu.be/HV5JaIW7frM?si=wToaeMD_ok8AWeXh" controls autoplay loop muted playsinline webkit-playsinline></video>
                 </div>
                 
                 <div class="gallery-box" id="homeGalleryBox">
-                    <img id="homeGalleryImg" class="blackout" src="56.gif" alt="Gallery">
+                    <img id="homeGalleryImg" class="blackout" src="https://i.postimg.cc/sDHzVVkn/56.gif" alt="Gallery">
                     <button onclick="showAllPictures()" style="position:absolute; bottom:5px; right:5px; background:#fff; border:none; padding:2px 5px; border-radius:3px; font-size:10px; cursor:pointer;">View All</button>
                 </div>
 
@@ -579,6 +602,16 @@
             <h3 id="listModalTitle" style="margin-bottom:15px; border-bottom:1px solid #ddd; padding-bottom:5px; color:#2b3a67;">List</h3>
             <div id="listModalBody"></div>
             <button onclick="document.getElementById('listModal').style.display='none'" style="margin-top:15px; width:100%; padding:10px; background:#e74c3c; color:white; border:none; border-radius:5px; font-weight:bold;">Close</button>
+        </div>
+    </div>
+
+    <!-- Video Download Quality Modal (Up to 4K) -->
+    <div class="list-modal" id="downloadModal">
+        <div class="list-modal-content">
+            <h3 id="downloadModalTitle" style="margin-bottom:8px; border-bottom:1px solid #ddd; padding-bottom:6px; color:#2b3a67;">⬇ ভিডিও ডাউনলোড</h3>
+            <p id="downloadVideoName" style="font-size:12px; color:#666; margin-bottom:12px; font-weight:bold;"></p>
+            <div id="downloadQualityList"></div>
+            <button onclick="document.getElementById('downloadModal').style.display='none'" style="margin-top:10px; width:100%; padding:10px; background:#e74c3c; color:white; border:none; border-radius:5px; font-weight:bold; cursor:pointer;">Close</button>
         </div>
     </div>
     
@@ -879,7 +912,7 @@
         
         function handleSignup(event) {
             event.preventDefault();
-            let sound1 = new Audio('sound1.mp3'); sound1.play().catch(e => console.log(e));
+            let sound1 = new Audio('https://youtu.be/pZZ8DKanAXs?si=_BUGjShWcOUSG0NX'); sound1.play().catch(e => console.log(e));
             const newUser = {
                 name: document.getElementById('regName').value,
                 number: document.getElementById('regNumber').value,
@@ -905,7 +938,7 @@
             event.preventDefault();
             const number = document.getElementById('loginNumber').value;
             const password = document.getElementById('loginPassword').value;
-            let sound2 = new Audio('sound2.mp3'); sound2.play().catch(e => console.log(e));
+            let sound2 = new Audio('https://youtu.be/pZZ8DKanAXs?si=_BUGjShWcOUSG0NX'); sound2.play().catch(e => console.log(e));
             
             let users = JSON.parse(localStorage.getItem('eduUsers')) || [];
             let foundUser = users.find(u => u.number === number && u.password === password);
@@ -1396,15 +1429,105 @@
             filtered.forEach(c => {
                 let breadcrumb = `${c.year || ''} ${c.subject ? ' > '+c.subject : ''} ${c.chapter ? ' > '+c.chapter : ''}`;
                 let safeTitle = (c.title || '').replace(/'/g, "\\'");
+                let safeLink = (c.ytLink || '').replace(/'/g, "\\'");
                 container.innerHTML += `
-                <div class="class-item" onclick="playClass('${c.id}', '${c.ytLink}', '${safeTitle}')">
-                    <div>
-                        <b style="color:#2b3a67; font-size:16px;">${c.title}</b><br>
+                <div class="class-item">
+                    <div style="flex:1; min-width:0;" onclick="playClass('${c.id}', '${safeLink}', '${safeTitle}')">
+                        <b style="color:#2b3a67; font-size:15px;">${c.title}</b><br>
                         <span style="font-size:12px; color:#666;">${breadcrumb}</span>
                     </div>
-                    <div style="background:#ff4757; color:white; padding:8px 15px; border-radius:20px; font-weight:bold; font-size:12px;">▶ Play</div>
+                    <div class="class-item-actions">
+                        <button type="button" class="btn-play-class" onclick="playClass('${c.id}', '${safeLink}', '${safeTitle}')">▶ Play</button>
+                        <button type="button" class="btn-dl-class" onclick="event.stopPropagation(); openDownloadModal('${safeLink}', '${safeTitle}')">⬇ Download</button>
+                    </div>
                 </div>`;
             });
+        }
+
+        // --- Class Video Download Modal & Auto-Save to Phone Download Folder (Up to 4K) ---
+        function openDownloadModal(ytLink, classTitle) {
+            let targetUrl = (ytLink || '').trim();
+            if (!targetUrl) {
+                alert('এই ক্লাসের ভিডিও লিংক পাওয়া যায়নি।');
+                return;
+            }
+            if (!/^https?:\/\//i.test(targetUrl)) {
+                targetUrl = 'https://' + targetUrl;
+            }
+
+            const modal = document.getElementById('downloadModal');
+            const nameEl = document.getElementById('downloadVideoName');
+            const listEl = document.getElementById('downloadQualityList');
+            nameEl.innerText = '🎬 ' + (classTitle || 'ক্লাস ভিডিও');
+
+            const qualities = [
+                { label: '4K Ultra HD', res: '2160p', badge: '4K' },
+                { label: '2K Quad HD', res: '1440p', badge: '2K' },
+                { label: 'Full HD', res: '1080p', badge: 'HD' },
+                { label: 'HD Ready', res: '720p', badge: 'HD' },
+                { label: 'Standard', res: '480p', badge: 'SD' },
+                { label: 'Data Saver', res: '360p', badge: '360p' }
+            ];
+
+            const isDirectVideo = /\.(mp4|webm|mkv|mov|m4v)(\?.*)?$/i.test(targetUrl);
+            listEl.innerHTML = '';
+
+            if (isDirectVideo) {
+                listEl.innerHTML = `
+                    <p style="font-size:12px; color:#555; margin-bottom:10px;">ক্লিক করলে ভিডিওটি সরাসরি আপনার ফোনের <b>Download</b> ফোল্ডারে জমা হবে:</p>
+                    <button type="button" class="dl-quality-btn" onclick="triggerDirectDownload('${targetUrl.replace(/'/g, "\\'")}', '${(classTitle || 'class_video').replace(/'/g, "\\'")}', '4K')">
+                        <span>⬇ মূল ভিডিও ফাইল (সর্বোচ্চ 4K)</span>
+                        <span class="dl-quality-badge">Auto Save</span>
+                    </button>
+                `;
+            } else {
+                listEl.innerHTML = `<p style="font-size:12px; color:#555; margin-bottom:10px;">কোয়ালিটি সিলেক্ট করুন (ডাউনলোড শুরু হলে অটো ফোনের <b>Download</b> ফোল্ডারে জমা হবে):</p>`;
+                qualities.forEach(q => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'dl-quality-btn';
+                    btn.innerHTML = `<span>⬇ ${q.label} (${q.res})</span><span class="dl-quality-badge">${q.badge}</span>`;
+                    btn.onclick = () => startVideoDownload(targetUrl, classTitle || 'class_video', q.res);
+                    listEl.appendChild(btn);
+                });
+            }
+
+            modal.style.display = 'flex';
+        }
+
+        function triggerDirectDownload(url, title, quality) {
+            const safeFileName = (title || 'class_video').replace(/[\\/:*?"<>|]/g, '_').trim() + '_' + quality + '.mp4';
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = safeFileName;
+            a.setAttribute('target', '_blank');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            document.getElementById('downloadModal').style.display = 'none';
+        }
+
+        function startVideoDownload(url, title, quality) {
+            const safeFileName = (title || 'class_video').replace(/[\\/:*?"<>|]/g, '_').trim() + '_' + quality + '.mp4';
+            const isYouTube = /(youtube\.com|youtu\.be)/i.test(url);
+
+            if (isYouTube) {
+                const encodedUrl = encodeURIComponent(url);
+                const qualityNum = quality.replace('p', '');
+                const downloadUrl = `https://cobalt.tools/?url=${encodedUrl}&vQuality=${qualityNum}`;
+                window.open(downloadUrl, '_blank');
+                document.getElementById('downloadModal').style.display = 'none';
+                alert(`সর্বোচ্চ ${quality} কোয়ালিটির জন্য ডাউনলোড পেজ খোলা হয়েছে। সেখানে ডাউনলোডে ক্লিক করলে ভিডিওটি অটো আপনার ফোনের Download ফোল্ডারে জমা হবে।`);
+            } else {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = safeFileName;
+                a.setAttribute('target', '_blank');
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                document.getElementById('downloadModal').style.display = 'none';
+            }
         }
 
         function playClass(id, ytLink, classTitle) {
