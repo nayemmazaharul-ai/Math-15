@@ -444,7 +444,7 @@
                 </div>
                 
                 <div class="video-box">
-                    <video id="homeVideo" src="video.mp4" controls autoplay loop muted playsinline webkit-playsinline></video>
+                    <video id="homeVideo" src="Video.mp4" controls autoplay loop muted playsinline webkit-playsinline></video>
                 </div>
                 
                 <div class="gallery-box" id="homeGalleryBox">
@@ -840,7 +840,7 @@
 
         let popupTimer;
         window.addEventListener('DOMContentLoaded', () => {
-            let popupSound = new Audio('sound.mp3'); 
+            let popupSound = new Audio('sound1.mp3'); 
             popupSound.play().catch(e => console.log("Audio play blocked"));
             setTimeout(() => { popupSound.pause(); popupSound.currentTime = 0; }, 3000);
             popupTimer = setTimeout(() => { closePopup(); }, 20000);
@@ -879,7 +879,7 @@
         
         function handleSignup(event) {
             event.preventDefault();
-            let sound1 = new Audio('sound1.mp3'); sound1.play().catch(e => console.log(e));
+            let sound1 = new Audio('sound2.mp3'); sound1.play().catch(e => console.log(e));
             const newUser = {
                 name: document.getElementById('regName').value,
                 number: document.getElementById('regNumber').value,
